@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #1b222c;
+    color: #f3f0e8;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-retro {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  letter-spacing: 0.03em;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Тонкий скроллбар для модальных окон гаража и дерева */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(16, 20, 26, 0.7);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(173, 165, 148, 0.35);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(214, 178, 102, 0.6);
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Drift & Tech: Япония",
+  "description": "3D симулятор вождения и дрифта в открытом мире с физикой cannon-es, деревом прокачки по годам, тюнингом, дино-стендом и тестовым полигоном.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
