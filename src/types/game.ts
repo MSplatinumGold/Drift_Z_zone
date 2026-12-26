@@ -107,7 +107,12 @@ export interface CarBaseSpecs {
     | 'rx7_fd'
     | 'impreza_gc8'
     | 'honda_nsx'
-    | 'skyline_r33_gtr';
+    | 'skyline_r33_gtr'
+    | 'civic_ek9'
+    | 'silvia_s15'
+    | 'lancer_evo6'
+    | 'honda_s2000'
+    | 'skyline_r34_gtr';
   priceMoney: number; // цена выкупа в автосалоне (после исследования) или в магазине коллекционных
   researchXpCost: number; // цена исследования в дереве от предыдущей машины
   requiresCarId: string | null;

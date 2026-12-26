@@ -96,7 +96,7 @@ export class VehiclePhysicsController {
       mass: stats.massKg,
       shape: bodyBox,
       linearDamping: 0.04,
-      angularDamping: 0.48,
+      angularDamping: 0.34,
     });
     // Реальный центр тяжести из паспорта машины (безопасно ограничен для стабильности simcade)
     const cgOffsetY = Math.max(0.24, Math.min(0.46, car.cgHeightM * 0.78));
@@ -132,6 +132,11 @@ export class VehiclePhysicsController {
     if (c.year <= 1973) return c.heightM < 1.28 ? 1.68 : 1.56;
     if (c.year <= 1979) return c.heightM < 1.32 ? 1.78 : 1.62;
     if (c.bodyStyle === 'honda_nsx' || c.bodyStyle === 'rx7_fd') return 2.10;
+    if (c.bodyStyle === 'skyline_r34_gtr') return 2.16;
+    if (c.bodyStyle === 'honda_s2000') return 2.18;
+    if (c.bodyStyle === 'silvia_s15') return 2.08;
+    if (c.bodyStyle === 'lancer_evo6') return 2.06;
+    if (c.bodyStyle === 'civic_ek9') return 2.02;
     if (c.bodyStyle === 'skyline_r33_gtr') return 2.04;
     if (c.bodyStyle === 'skyline_r32_gtr' || c.bodyStyle === 'rx7_fc') return 1.98;
     if (c.bodyStyle === 'impreza_gc8') return 1.94;
@@ -141,14 +146,15 @@ export class VehiclePhysicsController {
     return 1.68;
   }
 
-  /** Относительное демпфирование (от мягких 50-х к собранным спорткупе 90-х) */
+  /** Относительное демпфирование (от мягких 50-х к собранным спорткупе 90-х–2000-х) */
   private getDampingRatio(): number {
     const c = this.car;
     if (c.year <= 1965) return 0.62;
     if (c.year <= 1975) return 0.69;
     if (c.year <= 1983) return 0.74;
     if (c.year <= 1989) return c.drivetrain === 'AWD' || c.heightM < 1.31 ? 0.80 : 0.76;
-    return c.drivetrain === 'AWD' || c.heightM < 1.25 ? 0.84 : 0.82;
+    if (c.year <= 1995) return c.drivetrain === 'AWD' || c.heightM < 1.25 ? 0.84 : 0.82;
+    return c.drivetrain === 'AWD' || c.heightM < 1.29 ? 0.86 : 0.84;
   }
 
   /** Жёсткость стабилизаторов поперечной устойчивости относительно пружины */
@@ -160,7 +166,8 @@ export class VehiclePhysicsController {
     if (c.year <= 1967) return 0.52;
     if (c.year <= 1977) return 0.64;
     if (c.year <= 1989) return c.heightM < 1.32 ? 0.82 : 0.72;
-    return c.heightM < 1.28 ? 0.86 : 0.78;
+    if (c.year <= 1995) return c.heightM < 1.28 ? 0.86 : 0.78;
+    return c.heightM < 1.30 ? 0.88 : 0.82;
   }
 
   /** Высота CG над центром колеса в статическом равновесии (для точной посадки шин на асфальт) */
@@ -259,7 +266,9 @@ export class VehiclePhysicsController {
     // В заносе и при движении задним ходом сохраняем большой выворот для контрруления и полицейского разворота
     const speedSteerFactor =
       forwardSpeed < -1.0
-        ? Math.max(0.82, baseSpeedFactor)
+        ? speedMs < 20
+          ? 1.0
+          : Math.max(0.88, baseSpeedFactor)
         : baseSpeedFactor + (1 - baseSpeedFactor) * slideAmount;
     let targetSteer = input.steer * maxSteerRad * speedSteerFactor;
 
@@ -300,9 +309,9 @@ export class VehiclePhysicsController {
       } else if (
         this.gear === -1 &&
         input.throttle > 0.15 &&
-        (forwardSpeed > -1.0 || Math.abs(lateralSpeed) > 1.6 || Math.abs(b.angularVelocity.y) > 0.85)
+        (forwardSpeed > -1.0 || Math.abs(lateralSpeed) > Math.abs(forwardSpeed) * 0.85)
       ) {
-        // Быстрое переключение в 1-ю передачу при выходе из полицейского разворота (J-turn)
+        // Переход в 1-ю передачу после фактического разворота носа (~50–60°), чтобы isReverseFlick успел раскрутить кузов
         this.gear = 1;
       }
       if (this.gear >= 1 && this.shiftCooldown <= 0) {
@@ -529,13 +538,23 @@ export class VehiclePhysicsController {
 
       let handbrakeLock = false;
       let handbrakeGripMul = 1.0;
+      const isReverseSteerTurn = forwardSpeed < -1.5 && Math.abs(input.steer) > 0.25;
       if (input.handbrake && isRear) {
         const isAwdCenter = car.handbrakeType === 'awd_center';
         const hbFactor = isAwdCenter ? 0.55 : 1.0;
         const hbForce = stats.massKg * 7.2 * car.handbrakeStrength * hbFactor;
         fLong -= smoothSignLong * Math.min(hbForce, Math.abs(vLong) * stats.massKg * 3.0);
         handbrakeLock = !isAwdCenter;
-        handbrakeGripMul = isAwdCenter ? 0.48 : 0.34;
+        handbrakeGripMul = isReverseSteerTurn
+          ? isAwdCenter
+            ? 0.36
+            : 0.22
+          : isAwdCenter
+            ? 0.48
+            : 0.34;
+      } else if (isReverseSteerTurn && isRear && Math.abs(input.steer) > 0.35 && forwardSpeed < -2.0) {
+        // При движении задом задняя ось становится ведущей по курсу — даём естественный срыв для полицейского разворота
+        handbrakeGripMul = 0.55;
       }
 
       fLong -= smoothSignLong * surf.rollingResistance * normalForce;
@@ -547,15 +566,17 @@ export class VehiclePhysicsController {
       const weightGripBias = isFront
         ? Math.max(0.94, Math.min(1.06, 1 + (0.5 - car.frontWeightDist) * 0.32))
         : Math.max(0.94, Math.min(1.06, 1 + (car.frontWeightDist - 0.5) * 0.32));
-      const gripBase = surf.muLat * stats.gripMul * camberGrip * weightGripBias;
+      const reverseFrontBite = isReverseSteerTurn && isFront ? 1.08 : 1.0;
+      const gripBase = surf.muLat * stats.gripMul * camberGrip * weightGripBias * reverseFrontBite;
       const peakMu = gripBase * handbrakeGripMul;
       const loadFactor = Math.max(0.35, normalForce);
       // Более плавный спад после пика скольжения облегчает удержание угла 25–55°
       const slipNorm = Math.sin(1.52 * Math.atan(slipAngleRad * 5.2));
       const pacejkaLat = -slipNorm * peakMu * loadFactor * 1.15;
       const dampLat = -vLat * quarterMass * 4.5;
-      const spinningJTurn = Math.abs(input.steer) > 0.25 && Math.abs(b.angularVelocity.y) > 0.6;
-      // Плавный переход между вязким демпфированием и кривой сцепления без торможения середины J-turn
+      const spinningJTurn =
+        isReverseSteerTurn || (Math.abs(input.steer) > 0.25 && Math.abs(b.angularVelocity.y) > 0.6);
+      // Плавный переход между вязким демпфированием и кривой сцепления без торможения разворота в реверсе
       let fLat = pacejkaLat;
       if (!input.handbrake && !spinningJTurn) {
         const blendRaw = Math.max(0, Math.min(1, (speedMs - 0.8) / 2.4));
@@ -569,15 +590,23 @@ export class VehiclePhysicsController {
       const maxTotalF = surf.muLong * stats.gripMul * loadFactor * 1.35;
       const curMag = Math.hypot(fLong, fLat);
       if (curMag > maxTotalF && maxTotalF > 1) {
-        const scale = maxTotalF / curMag;
-        fLong *= scale;
-        fLat *= scale;
+        if (isReverseSteerTurn && isFront) {
+          // В реверсе не даём тяге FWD/AWD срезать боковое усилие рулящих передних колёс
+          const fLatClamped = Math.sign(fLat) * Math.min(Math.abs(fLat), maxTotalF * 0.92);
+          const remLong = Math.sqrt(Math.max(0, maxTotalF * maxTotalF - fLatClamped * fLatClamped));
+          fLat = fLatClamped;
+          fLong = Math.sign(fLong) * Math.min(Math.abs(fLong), remLong);
+        } else {
+          const scale = maxTotalF / curMag;
+          fLong *= scale;
+          fLat *= scale;
+        }
         this.wheelSlipRatio[i] = Math.min(1, curMag / maxTotalF - 0.8);
       } else {
         this.wheelSlipRatio[i] = Math.max(0, slipDeg / 45);
       }
 
-      if (this.assists.esp && !input.handbrake && slipDeg > 28 && speedMs > 8) {
+      if (this.assists.esp && !input.handbrake && !isReverseSteerTurn && slipDeg > 28 && speedMs > 8) {
         fLat *= 1.3;
         fLong *= 0.82;
         this.espActive = true;
@@ -622,6 +651,13 @@ export class VehiclePhysicsController {
         b.angularVelocity.z *= 0.85;
       }
       b.angularVelocity.y = Math.max(-3.8, Math.min(3.8, b.angularVelocity.y));
+    }
+
+    // Небольшой импульс разворота только при резком рулении на хорошем заднем ходе (помогает AWD/тяжёлым кузовам крутить J-turn)
+    if (groundedCount >= 2 && forwardSpeed < -2.4 && Math.abs(input.steer) > 0.35) {
+      const yawBoost = Math.min(1, (Math.abs(forwardSpeed) - 2.4) / 6.0) * input.steer * stats.massKg * 0.95;
+      this.tmpForce.set(0, yawBoost * 1.45, 0);
+      b.torque.y += this.tmpForce.y;
     }
   }
 

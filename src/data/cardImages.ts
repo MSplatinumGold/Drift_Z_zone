@@ -35,9 +35,14 @@ import techRx7FdImg from '../assets/images/tech_rx7_fd_1798275072513.jpg';
 import techImprezaGc8Img from '../assets/images/tech_impreza_gc8_1798275072030.jpg';
 import techHondaNsxImg from '../assets/images/tech_honda_nsx_1798275072723.jpg';
 import techSkylineR33GtrImg from '../assets/images/tech_skyline_r33_gtr_1798275072998.jpg';
+import techCivicEk9Img from '../assets/images/tech_civic_ek9_1798276231187.jpg';
+import techSilviaS15Img from '../assets/images/tech_silvia_s15_1798276230255.jpg';
+import techLancerEvo6Img from '../assets/images/tech_lancer_evo6_1798276231324.jpg';
+import techHondaS2000Img from '../assets/images/tech_honda_s2000_1798276232805.jpg';
+import techSkylineR34GtrImg from '../assets/images/tech_skyline_r34_gtr_1798276232652.jpg';
 import { CarBaseSpecs } from '../types/game';
 
-/** 2.5D студийные рендеры карточек для всех 37 автомобилей (3/4 спереди-слева на тёмном фоне #151c26) */
+/** 2.5D студийные рендеры карточек для всех 42 автомобилей (3/4 спереди-слева на тёмном фоне #151c26) */
 export const CAR_RENDER_IMAGES: Record<CarBaseSpecs['bodyStyle'], string> = {
   publica_p10: techPublicaP10Img,
   datsun_120: techDatsun120Img,
@@ -76,4 +81,9 @@ export const CAR_RENDER_IMAGES: Record<CarBaseSpecs['bodyStyle'], string> = {
   impreza_gc8: techImprezaGc8Img,
   honda_nsx: techHondaNsxImg,
   skyline_r33_gtr: techSkylineR33GtrImg,
+  civic_ek9: techCivicEk9Img,
+  silvia_s15: techSilviaS15Img,
+  lancer_evo6: techLancerEvo6Img,
+  honda_s2000: techHondaS2000Img,
+  skyline_r34_gtr: techSkylineR34GtrImg,
 };

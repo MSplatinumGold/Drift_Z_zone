@@ -197,6 +197,35 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({
                   </button>
                 ))}
               </div>
+              <div className="pt-0.5 text-[9px] font-bold uppercase tracking-wider text-[#f2b84b]">
+                Эпоха VII (только гибрид)
+              </div>
+              <div className="grid grid-cols-2 gap-1">
+                {(
+                  [
+                    ['jp_honda_civic_ek9_1997', 'Civic EK9 (0.025 м)'],
+                    ['jp_nissan_silvia_s15_1999', 'Silvia S15 (0.026 м)'],
+                    ['jp_mitsubishi_lancer_evo6_1999', 'Evo VI (0.027 м)'],
+                    ['jp_honda_s2000_1999', 'S2000 AP1 (0.025 м)'],
+                    ['jp_nissan_skyline_r34_gtr_1999', 'R34 GT-R (0.028 м)'],
+                  ] as const
+                ).map(([carId, label]) => (
+                  <button
+                    key={carId}
+                    type="button"
+                    onClick={() => onSelectCompareCar(carId)}
+                    className={`cursor-pointer rounded py-1 text-[10px] font-bold ${
+                      carId === 'jp_nissan_skyline_r34_gtr_1999' ? 'col-span-2 ' : ''
+                    }${
+                      save.activeCarId === carId
+                        ? 'bg-[#8f6a1c] text-white'
+                        : 'bg-[#2a2417] text-[#f4dfae] hover:bg-[#3d331f]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           <div className="text-[10px] text-[#9ea7b3]">
@@ -206,8 +235,13 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({
               'jp_subaru_impreza_gc8_1992',
               'jp_honda_nsx_1990',
               'jp_nissan_skyline_r33_gtr_1995',
+              'jp_honda_civic_ek9_1997',
+              'jp_nissan_silvia_s15_1999',
+              'jp_mitsubishi_lancer_evo6_1999',
+              'jp_honda_s2000_1999',
+              'jp_nissan_skyline_r34_gtr_1999',
             ].includes(save.activeCarId)
-              ? 'Эпоха VI всегда отображается в гибридном вокселе.'
+              ? 'Эпохи VI–VII всегда отображаются в гибридном вокселе.'
               : [
                     'jp_toyota_ae86_trueno_1984',
                     'jp_mazda_rx7_fc_1985',
@@ -216,7 +250,7 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({
                     'jp_nissan_skyline_r32_gtr_1989',
                   ].includes(save.activeCarId)
                 ? 'Для этой машины доступны оба варианта.'
-                : 'Гибридный воксель доступен для Эпохи V (на выбор) и всегда активен для Эпохи VI.'}
+                : 'Гибридный воксель доступен для Эпохи V (на выбор) и всегда активен для Эпох VI–VII.'}
           </div>
           <button
             type="button"

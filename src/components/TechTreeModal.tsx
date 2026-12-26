@@ -51,10 +51,10 @@ const BRANCH_LABELS: Record<ModuleBranch, string> = {
 };
 
 const MODULE_ROWS: ModuleBranch[] = ['engine', 'transmission', 'suspension', 'tires', 'body'];
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const ZOOM_LEVELS = [0.75, 1, 1.25] as const;
 
-// Компактная 3-рядная сетка I–VI эпох (26 знаковых машин без дублей и пересечений)
+// Компактная 3-рядная сетка I–VII эпох (31 знаковая машина без дублей и пересечений)
 const CARD_W = 204;
 const CARD_H = 128;
 const COL_STEP = 256;
@@ -66,8 +66,9 @@ const E2_WIDTH = 2 * COL_STEP;
 const E3_WIDTH = 2 * COL_STEP;
 const E4_WIDTH = 2 * COL_STEP;
 const E5_WIDTH = 2 * COL_STEP;
-const E6_WIDTH = 2 * COL_STEP + 24;
-const DETAILED_WIDTH = E1_WIDTH + E2_WIDTH + E3_WIDTH + E4_WIDTH + E5_WIDTH + E6_WIDTH;
+const E6_WIDTH = 2 * COL_STEP;
+const E7_WIDTH = 2 * COL_STEP + 24;
+const DETAILED_WIDTH = E1_WIDTH + E2_WIDTH + E3_WIDTH + E4_WIDTH + E5_WIDTH + E6_WIDTH + E7_WIDTH;
 const MAIN_GRID_H = 516;
 const TOTAL_CANVAS_H = MAIN_GRID_H;
 const HEADER_H = 42;
@@ -1126,8 +1127,9 @@ export const TechTreeModal: React.FC<TechTreeModalProps> = ({
                 { label: 'IV', x: E1_WIDTH + E2_WIDTH + E3_WIDTH - 40, y: 0 },
                 { label: 'V', x: E1_WIDTH + E2_WIDTH + E3_WIDTH + E4_WIDTH - 40, y: 0 },
                 { label: 'VI', x: E1_WIDTH + E2_WIDTH + E3_WIDTH + E4_WIDTH + E5_WIDTH - 40, y: 0 },
-                { label: 'VII–VIII', x: DETAILED_WIDTH - 40, y: 0 },
-                { label: 'IX–X', x: DETAILED_WIDTH + 2 * (ROADMAP_COL_W + ROADMAP_GAP) - 40, y: 0 },
+                { label: 'VII', x: E1_WIDTH + E2_WIDTH + E3_WIDTH + E4_WIDTH + E5_WIDTH + E6_WIDTH - 40, y: 0 },
+                { label: 'VIII', x: DETAILED_WIDTH - 40, y: 0 },
+                { label: 'IX–X', x: DETAILED_WIDTH + (ROADMAP_COL_W + ROADMAP_GAP) - 40, y: 0 },
               ].map((jmp) => (
                 <button
                   key={jmp.label}
@@ -1283,6 +1285,23 @@ export const TechTreeModal: React.FC<TechTreeModalProps> = ({
                   </span>
                 </div>
 
+                <div
+                  style={{ width: E7_WIDTH }}
+                  className="flex shrink-0 items-center justify-between border-r border-[#f5efe2]/15 px-4"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="rounded bg-[#d64545]/25 px-2 py-0.5 text-xs font-black text-[#f5b4b4]">
+                      VII
+                    </span>
+                    <span className="text-xs font-extrabold tracking-wide text-[#f5f1e8]">
+                      {JP_EPOCHS[6].title}
+                    </span>
+                  </div>
+                  <span className="tabular-nums text-[11px] font-semibold text-[#9aa8b8]">
+                    {JP_EPOCHS[6].years}
+                  </span>
+                </div>
+
                 <div className="flex shrink-0 items-center gap-[16px] px-3">
                   {roadmapEpochs.map((ep) => (
                     <div
@@ -1299,12 +1318,12 @@ export const TechTreeModal: React.FC<TechTreeModalProps> = ({
 
               {/* Полотно сетки + коллекционный ряд внутри скролла */}
               <div className="relative flex" style={{ height: TOTAL_CANVAS_H }}>
-                {/* Левая детальная область I–VI эпох */}
+                {/* Левая детальная область I–VII эпох */}
                 <div
                   className="relative shrink-0 border-r border-[#f5efe2]/15"
                   style={{ width: DETAILED_WIDTH }}
                 >
-                  {/* Вертикальные разделители между Эпохами I / II / III / IV / V / VI */}
+                  {/* Вертикальные разделители между Эпохами I / II / III / IV / V / VI / VII */}
                   <div
                     className="pointer-events-none absolute bottom-0 top-0 border-r border-dashed border-[#f5efe2]/12"
                     style={{ left: E1_WIDTH }}
@@ -1324,6 +1343,10 @@ export const TechTreeModal: React.FC<TechTreeModalProps> = ({
                   <div
                     className="pointer-events-none absolute bottom-0 top-0 border-r border-dashed border-[#f5efe2]/12"
                     style={{ left: E1_WIDTH + E2_WIDTH + E3_WIDTH + E4_WIDTH + E5_WIDTH }}
+                  />
+                  <div
+                    className="pointer-events-none absolute bottom-0 top-0 border-r border-dashed border-[#f5efe2]/12"
+                    style={{ left: E1_WIDTH + E2_WIDTH + E3_WIDTH + E4_WIDTH + E5_WIDTH + E6_WIDTH }}
                   />
 
                   {/* Направляющие полосы 3 веток */}
@@ -1411,7 +1434,7 @@ export const TechTreeModal: React.FC<TechTreeModalProps> = ({
 
                 </div>
 
-                {/* Правые колонки дорожной карты VII–X (1996–2026) */}
+                {/* Правые колонки дорожной карты VIII–X (2002–2026) */}
                 <div className="flex shrink-0 gap-[16px] px-3 pt-6">
                   {roadmapEpochs.map((ep) => (
                     <div

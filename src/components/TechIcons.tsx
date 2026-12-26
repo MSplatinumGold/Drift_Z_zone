@@ -412,10 +412,15 @@ export const BlueprintThumbnail: React.FC<{
     );
   }
 
-  // Хэтчбек (Honda Civic 1200 RS SB1 / City Turbo II / Civic SiR-II EG6)
-  if (silhouette === 'civic_sb1' || silhouette === 'city_turbo2' || silhouette === 'civic_eg6') {
+  // Хэтчбек (Honda Civic 1200 RS SB1 / City Turbo II / Civic SiR-II EG6 / Civic Type R EK9)
+  if (
+    silhouette === 'civic_sb1' ||
+    silhouette === 'city_turbo2' ||
+    silhouette === 'civic_eg6' ||
+    silhouette === 'civic_ek9'
+  ) {
     const isBulldog = silhouette === 'city_turbo2';
-    const isEg6 = silhouette === 'civic_eg6';
+    const isEg6 = silhouette === 'civic_eg6' || silhouette === 'civic_ek9';
     return (
       <svg viewBox="0 0 180 76" className={className} aria-hidden="true">
         <ellipse cx="90" cy="64" rx={isBulldog ? 64 : isEg6 ? 72 : 68} ry="4.5" fill="#000" opacity="0.34" />
@@ -486,7 +491,8 @@ export const BlueprintThumbnail: React.FC<{
     silhouette === 'rx7_fc' ||
     silhouette === 'silvia_s13' ||
     silhouette === 'rx7_fd' ||
-    silhouette === 'honda_nsx'
+    silhouette === 'honda_nsx' ||
+    silhouette === 'silvia_s15'
   ) {
     const isCelica = silhouette === 'celica_lb';
     const isKenmeri = silhouette === 'kenmeri_gtr';
@@ -494,7 +500,7 @@ export const BlueprintThumbnail: React.FC<{
     const isFc = silhouette === 'rx7_fc';
     const isFd = silhouette === 'rx7_fd';
     const isNsx = silhouette === 'honda_nsx';
-    const isS13 = silhouette === 'silvia_s13';
+    const isS13 = silhouette === 'silvia_s13' || silhouette === 'silvia_s15';
     const isWedge = silhouette === 'rx7_fb' || silhouette === 'supra_a60' || isFc || isFd || isNsx;
     const isSupra = silhouette === 'supra_a60';
     return (
@@ -588,14 +594,15 @@ export const BlueprintThumbnail: React.FC<{
     );
   }
 
-  // Родстер / низкие спорткупе (S600, Cosmo Sport, 240Z, Toyota 2000GT)
+  // Родстер / низкие спорткупе (S600, S2000, Cosmo Sport, 240Z, Toyota 2000GT)
   if (
     silhouette === 'honda_s600' ||
+    silhouette === 'honda_s2000' ||
     silhouette === 'cosmo_sport' ||
     silhouette === 'datsun_240z' ||
     silhouette === 'toyota_2000gt'
   ) {
-    const isRoadster = silhouette === 'honda_s600';
+    const isRoadster = silhouette === 'honda_s600' || silhouette === 'honda_s2000';
     const isLongNose = silhouette === 'datsun_240z' || silhouette === 'toyota_2000gt';
     return (
       <svg viewBox="0 0 180 76" className={className} aria-hidden="true">
@@ -629,16 +636,21 @@ export const BlueprintThumbnail: React.FC<{
     );
   }
 
-  // Седаны и GT-седаны (Bluebird 310, Crown RS, Bellett GT, Skyline S54B, Hakosuka, Chaser GX61, DR30, Galant VR-4, R32, GC8, R33)
+  // Седаны и GT-седаны (Bluebird 310, Crown RS, Bellett GT, Skyline S54B, Hakosuka, Chaser GX61, DR30, Galant VR-4, R32, GC8, R33, Evo VI, R34)
   const isBoxy =
     silhouette === 'hakosuka' ||
     silhouette === 'chaser_gx61' ||
     silhouette === 'skyline_dr30' ||
     silhouette === 'galant_vr4' ||
-    silhouette === 'skyline_r32_gtr';
+    silhouette === 'skyline_r32_gtr' ||
+    silhouette === 'skyline_r34_gtr';
   const isTwoTone = silhouette === 'chaser_gx61' || silhouette === 'skyline_dr30';
   const isDr30 = silhouette === 'skyline_dr30';
-  const isGtrWing = silhouette === 'skyline_r32_gtr' || silhouette === 'skyline_r33_gtr';
+  const isGtrWing =
+    silhouette === 'skyline_r32_gtr' ||
+    silhouette === 'skyline_r33_gtr' ||
+    silhouette === 'skyline_r34_gtr' ||
+    silhouette === 'lancer_evo6';
   const isGc8 = silhouette === 'impreza_gc8';
   const isVr4 = silhouette === 'galant_vr4';
   const isFast = silhouette === 'bellett_gt' || silhouette === 'skyline_s54';

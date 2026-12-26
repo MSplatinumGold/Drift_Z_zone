@@ -126,7 +126,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
 
             <div>
-              <div className="mb-1 text-[11px] text-[#c7c0b3]">Стиль кузова (Эпоха V — для VI всегда гибрид)</div>
+              <div className="mb-1 text-[11px] text-[#c7c0b3]">Стиль кузова (Эпоха V — для VI–VII всегда гибрид)</div>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"

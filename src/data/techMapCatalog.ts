@@ -24,7 +24,7 @@ export const NATIONS: NationTheme[] = [
     accentSoft: 'rgba(214,69,69,0.16)',
     bgTint: 'linear-gradient(135deg, #1b1518 0%, #141922 52%, #11151d 100%)',
     borderTint: 'rgba(214,69,69,0.42)',
-    subtitle: 'Основная ветка 1961–2026 · 3 направления · 26 знаковых машин (I–VI)',
+    subtitle: 'Основная ветка 1961–2026 · 3 направления · 31 знаковая машина (I–VII)',
   },
   {
     id: 'de',
@@ -137,8 +137,7 @@ export const JP_EPOCHS: EpochColumnDef[] = [
     roman: 'VII',
     years: '1996–2001',
     title: 'Пик тюнинга',
-    detailed: false,
-    trackHints: { compact: 'Civic EK9 / DC2', sports: 'S15 / S2000 / MX-5', sedan: 'Evo VI / JZX100 / R34' },
+    detailed: true,
   },
   {
     id: 'e8',
@@ -203,7 +202,12 @@ export type BlueprintSilhouetteId =
   | 'rx7_fd'
   | 'impreza_gc8'
   | 'honda_nsx'
-  | 'skyline_r33_gtr';
+  | 'skyline_r33_gtr'
+  | 'civic_ek9'
+  | 'silvia_s15'
+  | 'lancer_evo6'
+  | 'honda_s2000'
+  | 'skyline_r34_gtr';
 
 export interface BlueprintModuleItem {
   id: string;
@@ -224,7 +228,7 @@ export interface TechMapCarNode {
   shortName: string;
   code: string;
   year: number;
-  epochId: 'e1' | 'e2' | 'e3' | 'e4' | 'e5' | 'e6';
+  epochId: 'e1' | 'e2' | 'e3' | 'e4' | 'e5' | 'e6' | 'e7';
   col: number;
   row: number;
   branch: JapanBranchTrack;
@@ -396,6 +400,30 @@ export const JP_MAP_NODES: TechMapCarNode[] = [
     parents: [{ carId: 'toyota_ae86_trueno_1984', bridgeModuleLabel: '4-дроссельный ITB (Gr.A)' }],
     researchXpCost: 29000,
     moneyCost: 145000,
+  },
+  {
+    id: 'honda_civic_ek9_1997',
+    playableCarId: 'jp_honda_civic_ek9_1997',
+    name: 'Honda Civic Type R (EK9)',
+    shortName: 'Civic EK9',
+    code: 'EK9 • 1.6L B16B VTEC',
+    year: 1997,
+    epochId: 'e7',
+    col: 12,
+    row: 0,
+    branch: 'compact',
+    silhouette: 'civic_ek9',
+    powerHp: 185,
+    torqueNm: 160,
+    weightKg: 1070,
+    wheelbaseMm: 2620,
+    drivetrain: 'FWD',
+    bodyHint: 'Championship White Type R: 8900 об/мин',
+    color: '#f0efe9',
+    accentColor: '#c92626',
+    parents: [{ carId: 'honda_civic_eg6_1992', bridgeModuleLabel: 'Впуск Spoon + валы B16B' }],
+    researchXpCost: 52000,
+    moneyCost: 310000,
   },
 
   // === РЯД 1: СПОРТ / РОТОРЫ / ДРИФТ ===
@@ -663,6 +691,54 @@ export const JP_MAP_NODES: TechMapCarNode[] = [
     researchXpCost: 42000,
     moneyCost: 235000,
   },
+  {
+    id: 'nissan_silvia_s15_1999',
+    playableCarId: 'jp_nissan_silvia_s15_1999',
+    name: 'Nissan Silvia Spec-R (S15)',
+    shortName: 'Silvia S15',
+    code: 'S15 • 2.0L SR20DET',
+    year: 1999,
+    epochId: 'e7',
+    col: 12,
+    row: 1,
+    branch: 'sports',
+    silhouette: 'silvia_s15',
+    powerHp: 250,
+    torqueNm: 275,
+    weightKg: 1240,
+    wheelbaseMm: 2525,
+    drivetrain: 'RWD',
+    bodyHint: 'Эталон дрифта конца 90-х, 6-ст. и LSD Helical',
+    color: '#4e7ea6',
+    accentColor: '#d0d6de',
+    parents: [{ carId: 'honda_nsx_1990', bridgeModuleLabel: 'Коллектор + настройка VTEC' }],
+    researchXpCost: 58000,
+    moneyCost: 355000,
+  },
+  {
+    id: 'honda_s2000_1999',
+    playableCarId: 'jp_honda_s2000_1999',
+    name: 'Honda S2000 (AP1)',
+    shortName: 'Honda S2000',
+    code: 'AP1 • 2.0L F20C 9000 RPM',
+    year: 1999,
+    epochId: 'e7',
+    col: 13,
+    row: 1,
+    branch: 'sports',
+    silhouette: 'honda_s2000',
+    powerHp: 250,
+    torqueNm: 218,
+    weightKg: 1240,
+    wheelbaseMm: 2400,
+    drivetrain: 'RWD',
+    bodyHint: 'Открытый родстер 50/50 с атмосферником до 9000 об/мин',
+    color: '#c42024',
+    accentColor: '#1b1f25',
+    parents: [{ carId: 'nissan_silvia_s15_1999', bridgeModuleLabel: 'Интеркулер + буст 1.1 бар' }],
+    researchXpCost: 67000,
+    moneyCost: 430000,
+  },
 
   // === РЯД 2: СЕДАНЫ / GT / SKYLINE ===
   {
@@ -880,6 +956,54 @@ export const JP_MAP_NODES: TechMapCarNode[] = [
     parents: [{ carId: 'subaru_impreza_gc8_1992', bridgeModuleLabel: 'TD05-16G + STI выхлоп' }],
     researchXpCost: 46000,
     moneyCost: 265000,
+  },
+  {
+    id: 'mitsubishi_lancer_evo6_1999',
+    playableCarId: 'jp_mitsubishi_lancer_evo6_1999',
+    name: 'Mitsubishi Lancer Evolution VI',
+    shortName: 'Lancer Evo VI',
+    code: 'CP9A • 2.0L 4G63T AWD',
+    year: 1999,
+    epochId: 'e7',
+    col: 12,
+    row: 2,
+    branch: 'sedan',
+    silhouette: 'lancer_evo6',
+    powerHp: 280,
+    torqueNm: 373,
+    weightKg: 1360,
+    wheelbaseMm: 2510,
+    drivetrain: 'AWD',
+    bodyHint: 'Икона WRC: агрессивный бампер, интеркулер и биплан',
+    color: '#eceee9',
+    accentColor: '#1f2329',
+    parents: [{ carId: 'nissan_skyline_r33_gtr_1995', bridgeModuleLabel: 'Интеркулер HKS + буст 1.1 бар' }],
+    researchXpCost: 62000,
+    moneyCost: 395000,
+  },
+  {
+    id: 'nissan_skyline_r34_gtr_1999',
+    playableCarId: 'jp_nissan_skyline_r34_gtr_1999',
+    name: 'Nissan Skyline GT-R (BNR34)',
+    shortName: 'Skyline R34 GT-R',
+    code: 'BNR34 • 2.6L RB26DETT',
+    year: 1999,
+    epochId: 'e7',
+    col: 13,
+    row: 2,
+    branch: 'sedan',
+    silhouette: 'skyline_r34_gtr',
+    powerHp: 280,
+    torqueNm: 392,
+    weightKg: 1540,
+    wheelbaseMm: 2665,
+    drivetrain: 'AWD',
+    bodyHint: 'Bayside Blue легенда: 6-ст. Getrag и ATTESA Pro',
+    color: '#1b52a8',
+    accentColor: '#c92e2e',
+    parents: [{ carId: 'mitsubishi_lancer_evo6_1999', bridgeModuleLabel: 'GT30 + усиленный AYC' }],
+    researchXpCost: 74000,
+    moneyCost: 480000,
   },
 ];
 

@@ -3,7 +3,12 @@ import { CarBaseSpecs, CarRenderStyle, VisualCustomization } from '../types/game
 import { TextureBundle, buildCarPaintTexture } from './proceduralTextures';
 import { buildHakosukaLowPoly } from './hakosukaStylePrototypes';
 import { buildVoxelCarMesh } from './voxelCarBuilder';
-import { buildHybridVoxelCarMesh, ERA6_HYBRID_ONLY_STYLES, HYBRID_VOXEL_STYLES } from './hybridVoxelCarBuilder';
+import {
+  buildHybridVoxelCarMesh,
+  ERA6_HYBRID_ONLY_STYLES,
+  ERA7_HYBRID_ONLY_STYLES,
+  HYBRID_VOXEL_STYLES,
+} from './hybridVoxelCarBuilder';
 
 export type { CarRenderStyle };
 
@@ -1854,8 +1859,8 @@ export function buildCarMesh(
   textures?: TextureBundle,
   style: CarRenderStyle = 'voxel',
 ): CarMeshRig {
-  // Машины Эпохи VI существуют исключительно в новом гибридном воксельном стиле.
-  if (ERA6_HYBRID_ONLY_STYLES.has(car.bodyStyle)) {
+  // Машины Эпох VI–VII существуют исключительно в новом гибридном воксельном стиле.
+  if (ERA6_HYBRID_ONLY_STYLES.has(car.bodyStyle) || ERA7_HYBRID_ONLY_STYLES.has(car.bodyStyle)) {
     return buildHybridVoxelCarMesh(car, visual);
   }
   // По умолчанию предыдущие эпохи строятся в воксельном стиле;

@@ -600,7 +600,7 @@ function addSideMirror(
   });
 }
 
-/** Список кузовов с готовым гибридным воксельным прототипом (Эпохи V–VI) */
+/** Список кузовов с готовым гибридным воксельным прототипом (Эпохи V–VII) */
 export const HYBRID_VOXEL_STYLES: ReadonlySet<CarBaseSpecs['bodyStyle']> = new Set([
   'ae86_trueno',
   'rx7_fc',
@@ -612,6 +612,11 @@ export const HYBRID_VOXEL_STYLES: ReadonlySet<CarBaseSpecs['bodyStyle']> = new S
   'impreza_gc8',
   'honda_nsx',
   'skyline_r33_gtr',
+  'civic_ek9',
+  'silvia_s15',
+  'lancer_evo6',
+  'honda_s2000',
+  'skyline_r34_gtr',
 ]);
 
 /** Машины Эпохи VI строятся исключительно в новом гибридном вокселе */
@@ -621,6 +626,15 @@ export const ERA6_HYBRID_ONLY_STYLES: ReadonlySet<CarBaseSpecs['bodyStyle']> = n
   'impreza_gc8',
   'honda_nsx',
   'skyline_r33_gtr',
+]);
+
+/** Машины Эпохи VII строятся исключительно в новом гибридном вокселе */
+export const ERA7_HYBRID_ONLY_STYLES: ReadonlySet<CarBaseSpecs['bodyStyle']> = new Set([
+  'civic_ek9',
+  'silvia_s15',
+  'lancer_evo6',
+  'honda_s2000',
+  'skyline_r34_gtr',
 ]);
 
 /** Прозрачная декаль для надписей на кузове (Savanna RX-7, Turbo, K's) */
@@ -673,11 +687,11 @@ function makeHellaCapTexture(bg = '#f2c71f'): THREE.CanvasTexture {
   return tex;
 }
 
-/** Гладкое многосоставное колесо (Watanabe 8-спиц, GT-R 5-спиц, Enkei rally, BBS mesh) с тормозным диском */
+/** Гладкое многосоставное колесо (Watanabe 8-спиц, GT-R 5/6-спиц, Enkei rally, BBS mesh) с тормозным диском */
 function buildHybridWheel(
   radius: number,
   width: number,
-  style: 'watanabe_8' | 'gtr_5' | 'rally_white' | 'mesh_bbs',
+  style: 'watanabe_8' | 'gtr_5' | 'gtr_6' | 'rally_white' | 'mesh_bbs',
   tireMat: THREE.Material,
   rimMat: THREE.Material,
   lipMat: THREE.Material,
@@ -746,7 +760,9 @@ function buildHybridWheel(
         ? 10
         : style === 'mesh_bbs'
           ? 12
-          : 5;
+          : style === 'gtr_6'
+            ? 6
+            : 5;
   [-1, 1].forEach((side) => {
     const faceX = side * (width * 0.34);
     const hub = new THREE.Mesh(
@@ -789,13 +805,15 @@ function buildHybridWheel(
             ? 0.028
             : style === 'rally_white'
               ? 0.022
-              : 0.048;
-        const spokeD = style === 'gtr_5' ? 0.028 : 0.024;
+              : style === 'gtr_6'
+                ? 0.044
+                : 0.048;
+        const spokeD = style === 'gtr_5' || style === 'gtr_6' ? 0.028 : 0.024;
         const spoke = new THREE.Mesh(new THREE.BoxGeometry(spokeD, rRim * 0.76, spokeW), rimMat);
         const rMid = rRim * 0.56;
         spoke.position.set(faceX - side * 0.008, Math.cos(ang) * rMid, Math.sin(ang) * rMid);
         spoke.rotation.x = -ang;
-        spoke.rotation.z = side * (style === 'gtr_5' ? -0.10 : -0.04);
+        spoke.rotation.z = side * (style === 'gtr_5' || style === 'gtr_6' ? -0.10 : -0.04);
         g.add(spoke);
       }
     }
@@ -984,41 +1002,56 @@ function buildSmoothGreenhouse(
 }
 
 /**
- * Построение гибридных воксельных моделей для Эпох V–VI (1984–1995):
+ * Построение гибридных воксельных моделей для Эпох V–VII (1984–2001):
  *  - Эпоха V: `ae86_trueno` (0.025), `rx7_fc` (0.026), `galant_vr4` (0.028), `silvia_s13` (0.026), `skyline_r32_gtr` (0.028)
  *  - Эпоха VI: `civic_eg6` (0.025), `rx7_fd` (0.025), `impreza_gc8` (0.027), `honda_nsx` (0.026), `skyline_r33_gtr` (0.028)
+ *  - Эпоха VII: `civic_ek9` (0.025), `silvia_s15` (0.026), `lancer_evo6` (0.027), `honda_s2000` (0.025), `skyline_r34_gtr` (0.028)
  * Кузов — высокодетализированный воксельный меш с greedy meshing и AO;
  * стёкла, стойки, арки, фары, фонари, зеркала, спойлер, декали и диски — гладкие многосоставные акценты.
  */
 export function buildHybridVoxelCarMesh(car: CarBaseSpecs, visual: VisualCustomization): CarMeshRig {
   const bs = car.bodyStyle;
   const vs =
-    bs === 'ae86_trueno' || bs === 'civic_eg6' || bs === 'rx7_fd'
+    bs === 'ae86_trueno' || bs === 'civic_eg6' || bs === 'rx7_fd' || bs === 'civic_ek9' || bs === 'honda_s2000'
       ? 0.025
-      : bs === 'rx7_fc' || bs === 'silvia_s13' || bs === 'honda_nsx'
+      : bs === 'rx7_fc' || bs === 'silvia_s13' || bs === 'honda_nsx' || bs === 'silvia_s15'
         ? 0.026
-        : bs === 'impreza_gc8'
+        : bs === 'impreza_gc8' || bs === 'lancer_evo6'
           ? 0.027
           : 0.028;
 
   const isMetallicStock =
     bs === 'skyline_r32_gtr' ||
     bs === 'skyline_r33_gtr' ||
+    bs === 'skyline_r34_gtr' ||
     bs === 'galant_vr4' ||
     bs === 'silvia_s13' ||
+    bs === 'silvia_s15' ||
     bs === 'impreza_gc8';
   const baseMetal =
-    bs === 'skyline_r33_gtr'
-      ? 0.50
-      : bs === 'skyline_r32_gtr' || bs === 'galant_vr4'
-        ? 0.45
-        : bs === 'impreza_gc8'
-          ? 0.34
-          : bs === 'silvia_s13'
-            ? 0.28
-            : 0.16;
+    bs === 'skyline_r34_gtr'
+      ? 0.54
+      : bs === 'skyline_r33_gtr'
+        ? 0.50
+        : bs === 'skyline_r32_gtr' || bs === 'galant_vr4'
+          ? 0.45
+          : bs === 'silvia_s15'
+            ? 0.42
+            : bs === 'impreza_gc8'
+              ? 0.34
+              : bs === 'silvia_s13'
+                ? 0.28
+                : 0.16;
   const baseRough =
-    bs === 'skyline_r33_gtr' || bs === 'rx7_fd' || bs === 'honda_nsx' || bs === 'civic_eg6'
+    bs === 'skyline_r34_gtr' ||
+    bs === 'skyline_r33_gtr' ||
+    bs === 'rx7_fd' ||
+    bs === 'honda_nsx' ||
+    bs === 'civic_eg6' ||
+    bs === 'civic_ek9' ||
+    bs === 'honda_s2000' ||
+    bs === 'silvia_s15' ||
+    bs === 'lancer_evo6'
       ? 0.26
       : bs === 'skyline_r32_gtr' || bs === 'galant_vr4' || bs === 'impreza_gc8'
         ? 0.29
@@ -1175,9 +1208,14 @@ export function buildHybridVoxelCarMesh(car: CarBaseSpecs, visual: VisualCustomi
     color:
       bs === 'ae86_trueno'
         ? 0x4b525d
-        : bs === 'galant_vr4' || bs === 'honda_nsx' || bs === 'civic_eg6' || bs === 'rx7_fd'
+        : bs === 'galant_vr4' ||
+            bs === 'honda_nsx' ||
+            bs === 'civic_eg6' ||
+            bs === 'civic_ek9' ||
+            bs === 'lancer_evo6' ||
+            bs === 'rx7_fd'
           ? 0x9c1e1e
-          : bs === 'impreza_gc8' || bs === 'skyline_r33_gtr'
+          : bs === 'impreza_gc8' || bs === 'skyline_r33_gtr' || bs === 'skyline_r34_gtr'
             ? 0xb8922c
             : 0x262c36,
     roughness: 0.44,
@@ -3008,6 +3046,796 @@ export function buildHybridVoxelCarMesh(car: CarBaseSpecs, visual: VisualCustomi
     addSideMirror(bodyGroup, halfW * 0.89, 0.80, -0.36, sealMat, sealMat, glassMat);
     frontPlateY = 0.26;
     rearPlateY = 0.52;
+  } else if (bs === 'civic_ek9') {
+    // === 1997 HONDA CIVIC TYPE R (EK9), vs = 0.025 м ===
+    g.sculptLowerBody({
+      zStart: -halfL + 0.04,
+      zEnd: halfL - 0.04,
+      deckCurve: [
+        [-1.0, 0.50],
+        [-0.86, 0.64],
+        [-0.60, 0.72],
+        [-0.22, 0.77],
+        [0.50, 0.78],
+        [0.92, 0.76],
+        [1.0, 0.66],
+      ],
+      botCurve: [
+        [-1.0, 0.20],
+        [-0.84, 0.16],
+        [0.84, 0.16],
+        [1.0, 0.21],
+      ],
+      widthCurve: [
+        [-1.0, 0.90],
+        [-0.80, 1.0],
+        [-0.20, 0.98],
+        [0.52, 1.0],
+        [0.90, 0.96],
+        [1.0, 0.88],
+      ],
+      roundFenders: 0.032,
+      tumblehomeTop: 0.032,
+      rockerTuck: 0.026,
+      browRake: 0.046,
+      noseRound: 0.032,
+      hoodCrown: 0.016,
+    });
+    g.carveArch(-halfWB, archR, rW + 0.01, halfW - 0.28);
+    g.carveArch(halfWB, archR, rW + 0.01, halfW - 0.28);
+    g.paintBand(0.45, 0.485, 2, -halfL + 0.14, halfL - 0.14, 1);
+
+    frontZEdge = g.frontMostZ(0, 0.30);
+    rearZEdge = g.rearMostZ(0, 0.52);
+
+    // Гладкие арки и чёрные нижние пороги EK9
+    [-1, 1].forEach((side) => {
+      [-halfWB, halfWB].forEach((az) => {
+        const flare = makeArchFlare(archR - 0.008, archR + 0.028, 0.032, smoothPaintMat);
+        flare.position.set(side * (halfW - 0.006), rW + 0.012, az);
+        bodyGroup.add(flare);
+      });
+      const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.068, halfWB * 1.48), smoothDarkMat);
+      skirt.position.set(side * (halfW - 0.006), 0.20, 0);
+      const sideMarker = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.026, 0.056), amberMat);
+      sideMarker.position.set(side * (halfW + 0.002), 0.52, -halfWB + 0.42);
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.032, 0.11), smoothPaintMat);
+      handle.position.set(side * (halfW + 0.004), 0.69, 0.26);
+      bodyGroup.add(skirt, sideMarker, handle);
+    });
+
+    // Передний бампер EK9 с большой сетчатой решёткой, губой Type R и красной эмблемой Honda
+    const fLip = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.78, 0.042, 0.12), smoothPaintMat);
+    fLip.position.set(0, 0.17, frontZEdge + 0.04);
+    const fMouth = new THREE.Mesh(new THREE.BoxGeometry(halfW * 0.92, 0.145, 0.055), sealMat);
+    fMouth.position.set(0, 0.28, frontZEdge + 0.02);
+    bodyGroup.add(fLip, fMouth);
+
+    const fHeadZ = g.frontMostZ(halfW * 0.50, 0.50);
+    const upperGrille = new THREE.Mesh(new THREE.BoxGeometry(halfW * 0.66, 0.088, 0.048), sealMat);
+    upperGrille.position.set(0, 0.50, fHeadZ + 0.018);
+    bodyGroup.add(upperGrille);
+    const hTex = makeBadgeTexture('H', '#c92626', '#f2f4f7', '#f2f4f7', 64, 52);
+    extraDisposables.push(hTex);
+    const hBadge = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.064, 0.050),
+      new THREE.MeshStandardMaterial({ map: hTex, roughness: 0.30 }),
+    );
+    hBadge.position.set(0, 0.50, fHeadZ - 0.010);
+    hBadge.rotation.y = Math.PI;
+    bodyGroup.add(hBadge);
+
+    [-1, 1].forEach((s) => {
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.05), sealMat);
+      vent.position.set(s * halfW * 0.68, 0.28, frontZEdge + 0.022);
+      const hHousing = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.11, 0.05), smoothDarkMat);
+      hHousing.position.set(s * halfW * 0.58, 0.50, fHeadZ + 0.022);
+      const refl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.086, 0.032), headlightMat);
+      refl.position.set(s * halfW * 0.55, 0.50, fHeadZ + 0.004);
+      const amb = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.080, 0.032), amberMat);
+      amb.position.set(s * (halfW * 0.58 + 0.11), 0.50, fHeadZ + 0.006);
+      const lens = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.112, 0.018), clearLensMat);
+      lens.position.set(s * halfW * 0.58, 0.50, fHeadZ - 0.004);
+      bodyGroup.add(vent, hHousing, refl, amb, lens);
+    });
+
+    // Вертикальные красно-белые фонари EK9, выхлоп и тёмный спойлер на крыше
+    [-1, 1].forEach((s) => {
+      const tailRed = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.044), brakeLightsMat);
+      tailRed.position.set(s * halfW * 0.80, 0.60, rearZEdge - 0.004);
+      const tailClear = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.068, 0.048), revMat);
+      tailClear.position.set(s * halfW * 0.80, 0.50, rearZEdge);
+      bodyGroup.add(tailRed, tailClear);
+    });
+    const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.22, 14), smoothChromeMat);
+    exhaust.rotation.x = Math.PI / 2;
+    exhaust.position.set(0.42, 0.195, rearZEdge + 0.01);
+    bodyGroup.add(exhaust);
+
+    // Остекление хэтчбека EK9
+    buildSmoothGreenhouse(
+      bodyGroup,
+      {
+        zFrontBase: -0.64,
+        zFrontTop: -0.10,
+        zRearTop: halfL - 0.56,
+        zRearBase: halfL - 0.14,
+        yBase: 0.77,
+        yRoof: H - 0.03,
+        baseHalfW: halfW * 0.90,
+        topHalfW: halfW * 0.78,
+        pillarBZn: 0.52,
+        pillarCWidth: 0.12,
+        rearQuarterBody: true,
+        crown: 0.032,
+      },
+      smoothPaintMat,
+      glassMat,
+      sealMat,
+      interiorMat,
+    );
+    const roofWing = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.46, 0.048, 0.24), smoothDarkMat);
+    roofWing.position.set(0, H - 0.025, halfL - 0.44);
+    roofWing.rotation.x = -0.12;
+    roofWing.castShadow = true;
+    bodyGroup.add(roofWing);
+    addSideMirror(bodyGroup, halfW * 0.89, 0.77, -0.38, smoothPaintMat, sealMat, glassMat);
+    frontPlateY = 0.28;
+    rearPlateY = 0.45;
+  } else if (bs === 'silvia_s15') {
+    // === 1999 NISSAN SILVIA SPEC-R (S15), vs = 0.026 м ===
+    g.sculptLowerBody({
+      zStart: -halfL + 0.04,
+      zEnd: halfL - 0.04,
+      deckCurve: [
+        [-1.0, 0.46],
+        [-0.86, 0.60],
+        [-0.64, 0.68],
+        [-0.24, 0.73],
+        [0.44, 0.76],
+        [0.88, 0.76],
+        [1.0, 0.66],
+      ],
+      botCurve: [
+        [-1.0, 0.19],
+        [-0.84, 0.155],
+        [0.84, 0.155],
+        [1.0, 0.20],
+      ],
+      widthCurve: [
+        [-1.0, 0.88],
+        [-0.82, 0.99],
+        [-0.20, 0.96],
+        [0.42, 1.0],
+        [0.88, 0.95],
+        [1.0, 0.88],
+      ],
+      haunchCurve: [
+        [-1.0, 0.0],
+        [-0.56, 0.024],
+        [0.0, -0.012],
+        [0.58, 0.030],
+        [1.0, 0.0],
+      ],
+      roundFenders: 0.034,
+      tumblehomeTop: 0.036,
+      rockerTuck: 0.028,
+      browRake: 0.052,
+      noseRound: 0.036,
+      hoodCrown: 0.018,
+    });
+    g.carveArch(-halfWB, archR, rW + 0.01, halfW - 0.29);
+    g.carveArch(halfWB, archR, rW + 0.01, halfW - 0.29);
+
+    frontZEdge = g.frontMostZ(0, 0.28);
+    rearZEdge = g.rearMostZ(0, 0.56);
+
+    // Гладкие арки и aero-пороги S15
+    [-1, 1].forEach((side) => {
+      [-halfWB, halfWB].forEach((az) => {
+        const flare = makeArchFlare(archR - 0.008, archR + 0.030, 0.034, smoothPaintMat);
+        flare.position.set(side * (halfW - 0.006), rW + 0.012, az);
+        bodyGroup.add(flare);
+      });
+      const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.078, halfWB * 1.48), smoothPaintMat);
+      skirt.position.set(side * (halfW - 0.004), 0.20, 0);
+      const sideMarker = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.026, 0.058), amberMat);
+      sideMarker.position.set(side * (halfW + 0.002), 0.50, -halfWB + 0.44);
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.028, 0.11), smoothPaintMat);
+      handle.position.set(side * (halfW + 0.004), 0.67, 0.30);
+      bodyGroup.add(skirt, sideMarker, handle);
+    });
+
+    // Фирменный передний aero-бампер S15: центральный воздухозаборник с перемычкой + два боковых колодца
+    const fMouth = new THREE.Mesh(new THREE.BoxGeometry(halfW * 0.72, 0.15, 0.055), sealMat);
+    fMouth.position.set(0, 0.26, frontZEdge + 0.02);
+    const fBar = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.15, 0.062), smoothPaintMat);
+    fBar.position.set(0, 0.26, frontZEdge + 0.014);
+    bodyGroup.add(fMouth, fBar);
+
+    const fHeadZ = g.frontMostZ(halfW * 0.52, 0.48);
+    [-1, 1].forEach((s) => {
+      const duct = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.052), sealMat);
+      duct.position.set(s * halfW * 0.64, 0.26, frontZEdge + 0.026);
+      // Острые раскосые фары S15 с линзой
+      const hHousing = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.088, 0.048), smoothDarkMat);
+      hHousing.position.set(s * halfW * 0.56, 0.48, fHeadZ + 0.024);
+      hHousing.rotation.y = s * -0.14;
+      const proj = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.028, 16), headlightMat);
+      proj.rotation.x = Math.PI / 2;
+      proj.position.set(s * halfW * 0.56, 0.48, fHeadZ + 0.002);
+      const hInner = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.058, 0.028), headlightMat);
+      hInner.position.set(s * halfW * 0.46, 0.48, fHeadZ + 0.006);
+      const lens = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.090, 0.016), clearLensMat);
+      lens.position.set(s * halfW * 0.56, 0.48, fHeadZ - 0.006);
+      lens.rotation.y = s * -0.14;
+      bodyGroup.add(duct, hHousing, proj, hInner, lens);
+    });
+    // Узкая щель решётки S15
+    const slit = new THREE.Mesh(new THREE.BoxGeometry(halfW * 0.44, 0.036, 0.04), sealMat);
+    slit.position.set(0, 0.48, fHeadZ + 0.016);
+    bodyGroup.add(slit);
+
+    // Задние фонари S15 + аккуратное aero-антикрыло + выхлоп
+    [-1, 1].forEach((s) => {
+      const tailRed = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.135, 0.042), brakeLightsMat);
+      tailRed.position.set(s * halfW * 0.62, 0.56, rearZEdge - 0.004);
+      const tailRev = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.056, 0.046), revMat);
+      tailRev.position.set(s * halfW * 0.48, 0.52, rearZEdge);
+      bodyGroup.add(tailRed, tailRev);
+    });
+    const wingY = 0.855;
+    const wingZ = halfL - 0.24;
+    const s15Wing = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.46, 0.038, 0.20), smoothPaintMat);
+    s15Wing.position.set(0, wingY, wingZ);
+    s15Wing.rotation.x = 0.06;
+    s15Wing.castShadow = true;
+    bodyGroup.add(s15Wing);
+    [-1, 1].forEach((s) => {
+      bodyGroup.add(
+        makeBeam(
+          new THREE.Vector3(s * halfW * 0.66, 0.74, wingZ + 0.02),
+          new THREE.Vector3(s * halfW * 0.66, wingY, wingZ - 0.01),
+          0.040,
+          0.16,
+          smoothPaintMat,
+        ),
+      );
+    });
+    const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.24, 16), smoothChromeMat);
+    exhaust.rotation.x = Math.PI / 2;
+    exhaust.position.set(-0.46, 0.195, rearZEdge + 0.01);
+    bodyGroup.add(exhaust);
+
+    // Плавное купе-остекление S15
+    buildSmoothGreenhouse(
+      bodyGroup,
+      {
+        zFrontBase: -0.56,
+        zFrontTop: -0.02,
+        zRearTop: 0.78,
+        zRearBase: halfL - 0.44,
+        yBase: 0.74,
+        yRoof: H - 0.03,
+        baseHalfW: halfW * 0.88,
+        topHalfW: halfW * 0.74,
+        pillarBZn: 0.56,
+        pillarCWidth: 0.135,
+        rearQuarterBody: true,
+        crown: 0.034,
+      },
+      smoothPaintMat,
+      glassMat,
+      sealMat,
+      interiorMat,
+    );
+    addSideMirror(bodyGroup, halfW * 0.88, 0.74, -0.34, smoothPaintMat, sealMat, glassMat);
+    frontPlateY = 0.24;
+    rearPlateY = 0.49;
+  } else if (bs === 'lancer_evo6') {
+    // === 1999 MITSUBISHI LANCER EVOLUTION VI (CP9A), vs = 0.027 м ===
+    g.sculptLowerBody({
+      zStart: -halfL + 0.04,
+      zEnd: halfL - 0.04,
+      deckCurve: [
+        [-1.0, 0.56],
+        [-0.86, 0.71],
+        [-0.60, 0.77],
+        [-0.22, 0.81],
+        [0.44, 0.83],
+        [0.88, 0.81],
+        [1.0, 0.72],
+      ],
+      botCurve: [
+        [-1.0, 0.21],
+        [-0.84, 0.17],
+        [0.84, 0.17],
+        [1.0, 0.22],
+      ],
+      widthCurve: [
+        [-1.0, 0.92],
+        [-0.82, 1.0],
+        [-0.20, 0.97],
+        [0.44, 1.0],
+        [0.88, 0.97],
+        [1.0, 0.92],
+      ],
+      haunchCurve: [
+        [-1.0, 0.0],
+        [-0.58, 0.032],
+        [0.0, 0.0],
+        [0.60, 0.038],
+        [1.0, 0.0],
+      ],
+      roundFenders: 0.024,
+      tumblehomeTop: 0.030,
+      rockerTuck: 0.022,
+      browRake: 0.042,
+      noseRound: 0.024,
+      hoodCrown: 0.016,
+    });
+    g.carveArch(-halfWB, archR, rW + 0.01, halfW - 0.29);
+    g.carveArch(halfWB, archR, rW + 0.01, halfW - 0.29);
+
+    frontZEdge = g.frontMostZ(0, 0.34);
+    rearZEdge = g.rearMostZ(0, 0.56);
+
+    // Расширенные раллийные крылья и глубокие пороги Evo VI
+    [-1, 1].forEach((side) => {
+      [-halfWB, halfWB].forEach((az) => {
+        const flare = makeArchFlare(archR - 0.008, archR + 0.034, 0.038, smoothPaintMat);
+        flare.position.set(side * (halfW - 0.006), rW + 0.013, az);
+        bodyGroup.add(flare);
+      });
+      const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.095, halfWB * 1.48), smoothPaintMat);
+      skirt.position.set(side * (halfW - 0.002), 0.215, 0);
+      const sideMarker = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.026, 0.056), amberMat);
+      sideMarker.position.set(side * (halfW + 0.003), 0.52, -halfWB + 0.44);
+      [-0.10, 0.58].forEach((hz) => {
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.032, 0.11), smoothPaintMat);
+        handle.position.set(side * (halfW + 0.005), 0.72, hz);
+        bodyGroup.add(handle);
+      });
+      bodyGroup.add(skirt, sideMarker);
+    });
+
+    // Знаменитые двойные чёрные решётки отвода тепла + боковая ноздря на капоте Evo VI
+    const ventZ = -halfL + 0.88;
+    const ventBaseY = g.topOccupiedY(0, ventZ);
+    [-0.17, 0.17].forEach((vx) => {
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.028, 0.28), sealMat);
+      vent.position.set(vx, ventBaseY + 0.006, ventZ);
+      vent.rotation.x = 0.08;
+      bodyGroup.add(vent);
+    });
+    const sideScoop = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.034, 0.20), smoothPaintMat);
+    sideScoop.position.set(-0.46, g.topOccupiedY(-0.46, ventZ - 0.22) + 0.012, ventZ - 0.22);
+    const sideScoopIn = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.020, 0.04), sealMat);
+    sideScoopIn.position.set(-0.46, g.topOccupiedY(-0.46, ventZ - 0.22) + 0.014, ventZ - 0.31);
+    bodyGroup.add(sideScoop, sideScoopIn);
+
+    // Агрессивный бампер Evo VI: огромный фронтальный интеркулер + боковые каналы + круглые ПТФ
+    const icBox = new THREE.Mesh(new THREE.BoxGeometry(halfW * 0.88, 0.21, 0.068), sealMat);
+    icBox.position.set(0, 0.30, frontZEdge + 0.022);
+    bodyGroup.add(icBox);
+    for (let i = 0; i < 6; i++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(halfW * 0.80, 0.014, 0.018), aluMat);
+      fin.position.set(0, 0.215 + i * 0.034, frontZEdge - 0.004);
+      bodyGroup.add(fin);
+    }
+    const fHeadZ = g.frontMostZ(halfW * 0.54, 0.525);
+    const gMask = new THREE.Mesh(new THREE.BoxGeometry(halfW * 0.62, 0.098, 0.05), sealMat);
+    gMask.position.set(0, 0.525, fHeadZ + 0.018);
+    bodyGroup.add(gMask);
+    [-1, 1].forEach((s) => {
+      const fogHole = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.052, 16), sealMat);
+      fogHole.rotation.x = Math.PI / 2;
+      fogHole.position.set(s * halfW * 0.72, 0.305, frontZEdge + 0.012);
+      const sideDuct = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.17, 0.055), sealMat);
+      sideDuct.position.set(s * halfW * 0.52, 0.305, frontZEdge + 0.024);
+      const hHousing = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.098, 0.048), smoothDarkMat);
+      hHousing.position.set(s * halfW * 0.58, 0.525, fHeadZ + 0.022);
+      const refl = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.076, 0.028), headlightMat);
+      refl.position.set(s * halfW * 0.55, 0.525, fHeadZ + 0.004);
+      const corner = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.076, 0.028), revMat);
+      corner.position.set(s * (halfW * 0.58 + 0.13), 0.525, fHeadZ + 0.006);
+      const lens = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.100, 0.018), clearLensMat);
+      lens.position.set(s * halfW * 0.58, 0.525, fHeadZ - 0.004);
+      bodyGroup.add(fogHole, sideDuct, hHousing, refl, corner, lens);
+    });
+
+    // Задние вертикальные фонари + фирменное двухэтажное антикрыло-биплан Evo VI
+    [-1, 1].forEach((s) => {
+      const tailRed = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.042), brakeLightsMat);
+      tailRed.position.set(s * halfW * 0.78, 0.60, rearZEdge - 0.004);
+      bodyGroup.add(tailRed);
+    });
+    const wingY = 1.07;
+    const wingZ = halfL - 0.24;
+    const topBlade = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.56, 0.040, 0.22), smoothPaintMat);
+    topBlade.position.set(0, wingY, wingZ);
+    topBlade.rotation.x = 0.08;
+    topBlade.castShadow = true;
+    const midBlade = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.52, 0.032, 0.17), smoothPaintMat);
+    midBlade.position.set(0, wingY - 0.10, wingZ + 0.02);
+    midBlade.rotation.x = 0.05;
+    bodyGroup.add(topBlade, midBlade);
+    [-1, 1].forEach((s) => {
+      const endplate = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.27, 0.28), smoothPaintMat);
+      endplate.position.set(s * halfW * 0.78, wingY - 0.11, wingZ + 0.01);
+      endplate.castShadow = true;
+      bodyGroup.add(endplate);
+    });
+    const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.050, 0.24, 16), smoothChromeMat);
+    exhaust.rotation.x = Math.PI / 2;
+    exhaust.position.set(-0.46, 0.21, rearZEdge + 0.01);
+    bodyGroup.add(exhaust);
+
+    // Остекление 4-дверного седана Evo VI
+    buildSmoothGreenhouse(
+      bodyGroup,
+      {
+        zFrontBase: -0.60,
+        zFrontTop: -0.06,
+        zRearTop: 0.78,
+        zRearBase: halfL - 0.56,
+        yBase: 0.81,
+        yRoof: H - 0.035,
+        baseHalfW: halfW * 0.89,
+        topHalfW: halfW * 0.76,
+        pillarBZn: 0.50,
+        pillarCWidth: 0.12,
+        rearQuarterBody: false,
+        crown: 0.034,
+      },
+      smoothPaintMat,
+      glassMat,
+      sealMat,
+      interiorMat,
+    );
+    addSideMirror(bodyGroup, halfW * 0.89, 0.80, -0.36, smoothPaintMat, sealMat, glassMat);
+    frontPlateY = 0.29;
+    rearPlateY = 0.55;
+  } else if (bs === 'honda_s2000') {
+    // === 1999 HONDA S2000 (AP1) — ОТКРЫТЫЙ РОДСТЕР, vs = 0.025 м ===
+    g.sculptLowerBody({
+      zStart: -halfL + 0.04,
+      zEnd: halfL - 0.04,
+      deckCurve: [
+        [-1.0, 0.44],
+        [-0.88, 0.56],
+        [-0.62, 0.65],
+        [-0.18, 0.71],
+        [0.44, 0.72],
+        [0.88, 0.72],
+        [1.0, 0.62],
+      ],
+      botCurve: [
+        [-1.0, 0.19],
+        [-0.84, 0.155],
+        [0.84, 0.155],
+        [1.0, 0.20],
+      ],
+      widthCurve: [
+        [-1.0, 0.86],
+        [-0.80, 0.99],
+        [-0.18, 0.96],
+        [0.44, 1.0],
+        [0.90, 0.95],
+        [1.0, 0.86],
+      ],
+      haunchCurve: [
+        [-1.0, 0.0],
+        [-0.58, 0.024],
+        [0.0, -0.012],
+        [0.62, 0.030],
+        [1.0, 0.0],
+      ],
+      roundFenders: 0.038,
+      tumblehomeTop: 0.036,
+      rockerTuck: 0.030,
+      browRake: 0.056,
+      noseRound: 0.042,
+      hoodCrown: 0.018,
+    });
+    g.carveArch(-halfWB, archR, rW + 0.01, halfW - 0.29);
+    g.carveArch(halfWB, archR, rW + 0.01, halfW - 0.29);
+
+    frontZEdge = g.frontMostZ(0, 0.28);
+    rearZEdge = g.rearMostZ(0, 0.52);
+
+    // Гладкие арки и боковые повторители
+    [-1, 1].forEach((side) => {
+      [-halfWB, halfWB].forEach((az) => {
+        const flare = makeArchFlare(archR - 0.008, archR + 0.028, 0.032, smoothPaintMat);
+        flare.position.set(side * (halfW - 0.005), rW + 0.012, az);
+        bodyGroup.add(flare);
+      });
+      const sideMarker = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.024, 0.052), revMat);
+      sideMarker.position.set(side * (halfW + 0.001), 0.50, -halfWB + 0.44);
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.026, 0.10), smoothPaintMat);
+      handle.position.set(side * (halfW + 0.004), 0.65, 0.34);
+      bodyGroup.add(sideMarker, handle);
+    });
+
+    // Низкий бампер AP1 с широким трапециевидным воздухозаборником и боковыми нишами
+    const fMouth = new THREE.Mesh(new THREE.BoxGeometry(halfW * 0.86, 0.135, 0.055), sealMat);
+    fMouth.position.set(0, 0.26, frontZEdge + 0.02);
+    bodyGroup.add(fMouth);
+    const fHeadZ = g.frontMostZ(halfW * 0.52, 0.465);
+    [-1, 1].forEach((s) => {
+      const duct = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.072, 0.048), sealMat);
+      duct.position.set(s * halfW * 0.64, 0.26, frontZEdge + 0.028);
+      const hHousing = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.095, 0.048), smoothDarkMat);
+      hHousing.position.set(s * halfW * 0.56, 0.465, fHeadZ + 0.026);
+      hHousing.rotation.y = s * -0.18;
+      const proj = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.026, 16), headlightMat);
+      proj.rotation.x = Math.PI / 2;
+      proj.position.set(s * halfW * 0.54, 0.465, fHeadZ + 0.006);
+      const hClear = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.068, 0.024), revMat);
+      hClear.position.set(s * (halfW * 0.56 + 0.12), 0.465, fHeadZ + 0.010);
+      hClear.rotation.y = s * -0.18;
+      const lens = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.098, 0.016), clearLensMat);
+      lens.position.set(s * halfW * 0.56, 0.465, fHeadZ - 0.004);
+      lens.rotation.y = s * -0.18;
+      bodyGroup.add(duct, hHousing, proj, hClear, lens);
+    });
+
+    // Открытый кокпит родстера S2000: чёрная рамка лобового, 2 кресла, дуги безопасности, сложенный верх
+    const wbHalf = halfW * 0.84;
+    const wtHalf = halfW * 0.74;
+    const zWFBase = -0.18;
+    const zWFTop = 0.22;
+    const yWFBase = 0.70;
+    const yWFTop = H - 0.06;
+    const wsQuad = new QuadBuilder();
+    wsQuad.addQuad(
+      [-wbHalf * 0.94, yWFBase - 0.02, zWFBase],
+      [wbHalf * 0.94, yWFBase - 0.02, zWFBase],
+      [wtHalf * 0.94, yWFTop, zWFTop],
+      [-wtHalf * 0.94, yWFTop, zWFTop],
+      [0, 0.65, -0.76],
+    );
+    bodyGroup.add(new THREE.Mesh(wsQuad.toGeometry(), glassMat));
+    [-1, 1].forEach((s) => {
+      bodyGroup.add(
+        makeBeam(
+          new THREE.Vector3(s * wbHalf, yWFBase - 0.02, zWFBase),
+          new THREE.Vector3(s * wtHalf, yWFTop, zWFTop),
+          0.044,
+          0.046,
+          sealMat,
+        ),
+      );
+    });
+    bodyGroup.add(
+      makeBeam(
+        new THREE.Vector3(-wtHalf, yWFTop, zWFTop),
+        new THREE.Vector3(wtHalf, yWFTop, zWFTop),
+        0.042,
+        0.044,
+        sealMat,
+      ),
+    );
+    // Тёмная ванна кокпита, торпедо, руль, 2 спортивных кресла и дуги безопасности
+    const tub = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.48, 0.14, 1.02), sealMat);
+    tub.position.set(0, 0.68, 0.42);
+    const dash = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.46, 0.18, 0.26), smoothDarkMat);
+    dash.position.set(0, 0.76, -0.02);
+    const steering = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 8, 16), sealMat);
+    steering.position.set(0.32, 0.80, 0.16);
+    steering.rotation.x = 0.35;
+    const tonneau = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.56, 0.11, 0.36), sealMat);
+    tonneau.position.set(0, 0.74, 0.92);
+    bodyGroup.add(tub, dash, steering, tonneau);
+    [-0.32, 0.32].forEach((sx) => {
+      const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.36, 0.11), smoothDarkMat);
+      seatBack.position.set(sx, 0.84, 0.66);
+      seatBack.rotation.x = -0.18;
+      const headrest = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.16, 0.10), smoothDarkMat);
+      headrest.position.set(sx, 1.03, 0.70);
+      const rollHoop = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.026, 8, 16, Math.PI), sealMat);
+      rollHoop.position.set(sx, 0.89, 0.80);
+      bodyGroup.add(seatBack, headrest, rollHoop);
+    });
+
+    // Задние фонари S2000 + двойной выхлоп
+    [-1, 1].forEach((s) => {
+      const tailRed = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.115, 0.042), brakeLightsMat);
+      tailRed.position.set(s * halfW * 0.64, 0.54, rearZEdge - 0.004);
+      const tailAmber = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.056, 0.046), amberMat);
+      tailAmber.position.set(s * halfW * 0.76, 0.54, rearZEdge);
+      const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.24, 14), smoothChromeMat);
+      tip.rotation.x = Math.PI / 2;
+      tip.position.set(s * 0.44, 0.195, rearZEdge + 0.01);
+      bodyGroup.add(tailRed, tailAmber, tip);
+    });
+    addSideMirror(bodyGroup, halfW * 0.86, 0.71, -0.06, smoothPaintMat, sealMat, glassMat);
+    frontPlateY = 0.235;
+    rearPlateY = 0.41;
+  } else if (bs === 'skyline_r34_gtr') {
+    // === 1999 NISSAN SKYLINE GT-R (BNR34), vs = 0.028 м ===
+    g.sculptLowerBody({
+      zStart: -halfL + 0.04,
+      zEnd: halfL - 0.04,
+      deckCurve: [
+        [-1.0, 0.58],
+        [-0.86, 0.73],
+        [-0.24, 0.80],
+        [0.42, 0.84],
+        [0.90, 0.82],
+        [1.0, 0.72],
+      ],
+      botCurve: [
+        [-1.0, 0.205],
+        [-0.84, 0.165],
+        [0.84, 0.165],
+        [1.0, 0.215],
+      ],
+      widthCurve: [
+        [-1.0, 0.93],
+        [-0.82, 1.0],
+        [-0.20, 0.97],
+        [0.40, 1.0],
+        [0.88, 0.97],
+        [1.0, 0.92],
+      ],
+      haunchCurve: [
+        [-1.0, 0.0],
+        [-0.58, 0.036],
+        [0.0, 0.0],
+        [0.62, 0.046],
+        [1.0, 0.0],
+      ],
+      roundFenders: 0.022,
+      tumblehomeTop: 0.028,
+      rockerTuck: 0.022,
+      browRake: 0.040,
+      noseRound: 0.022,
+      hoodCrown: 0.016,
+    });
+    g.carveArch(-halfWB, archR, rW + 0.01, halfW - 0.30);
+    g.carveArch(halfWB, archR, rW + 0.01, halfW - 0.30);
+
+    frontZEdge = g.frontMostZ(0, 0.32);
+    rearZEdge = g.rearMostZ(0, 0.55);
+
+    // Гладкие расширенные арки, глубокие пороги и чёрный нижний сплиттер BNR34
+    [-1, 1].forEach((side) => {
+      [-halfWB, halfWB].forEach((az) => {
+        const flare = makeArchFlare(archR - 0.008, archR + 0.036, 0.038, smoothPaintMat);
+        flare.position.set(side * (halfW - 0.004), rW + 0.014, az);
+        bodyGroup.add(flare);
+      });
+      const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.092, halfWB * 1.48), smoothPaintMat);
+      skirt.position.set(side * (halfW - 0.002), 0.21, 0);
+      const sideMarker = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.026, 0.058), revMat);
+      sideMarker.position.set(side * (halfW + 0.003), 0.54, -halfWB + 0.46);
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.028, 0.11), smoothPaintMat);
+      handle.position.set(side * (halfW + 0.004), 0.72, 0.32);
+      bodyGroup.add(skirt, sideMarker, handle);
+    });
+    const fLip = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.88, 0.036, 0.14), sealMat);
+    fLip.position.set(0, 0.17, frontZEdge + 0.035);
+    bodyGroup.add(fLip);
+
+    // Огромный фронтальный интеркулер + боковые вертикальные воздуховоды бампера R34
+    const icBox = new THREE.Mesh(new THREE.BoxGeometry(halfW * 0.90, 0.20, 0.068), sealMat);
+    icBox.position.set(0, 0.30, frontZEdge + 0.022);
+    bodyGroup.add(icBox);
+    for (let i = 0; i < 6; i++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(halfW * 0.82, 0.013, 0.018), aluMat);
+      fin.position.set(0, 0.22 + i * 0.032, frontZEdge - 0.004);
+      bodyGroup.add(fin);
+    }
+    const fHeadZ = g.frontMostZ(halfW * 0.54, 0.54);
+    [-1, 1].forEach((s) => {
+      const vSlot = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.20, 0.052), sealMat);
+      vSlot.position.set(s * halfW * 0.82, 0.31, frontZEdge + 0.024);
+      const fogSq = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.058, 0.04), revMat);
+      fogSq.position.set(s * halfW * 0.66, 0.36, frontZEdge + 0.010);
+      const hHousing = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.095, 0.050), smoothDarkMat);
+      hHousing.position.set(s * halfW * 0.56, 0.54, fHeadZ + 0.022);
+      const projOut = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.026, 14), headlightMat);
+      projOut.rotation.x = Math.PI / 2;
+      projOut.position.set(s * (halfW * 0.56 + 0.09), 0.54, fHeadZ + 0.004);
+      const projIn = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.026, 14), headlightMat);
+      projIn.rotation.x = Math.PI / 2;
+      projIn.position.set(s * (halfW * 0.56 - 0.075), 0.54, fHeadZ + 0.004);
+      const lens = new THREE.Mesh(new THREE.BoxGeometry(0.41, 0.098, 0.018), clearLensMat);
+      lens.position.set(s * halfW * 0.56, 0.54, fHeadZ - 0.006);
+      bodyGroup.add(vSlot, fogSq, hHousing, projOut, projIn, lens);
+    });
+
+    // Решётка с красной эмблемой GT-R
+    const gMask = new THREE.Mesh(new THREE.BoxGeometry(halfW * 0.56, 0.098, 0.05), sealMat);
+    gMask.position.set(0, 0.54, fHeadZ + 0.020);
+    bodyGroup.add(gMask);
+    const gtrTex = makeBadgeTexture('GT-R', '#1a1e24', '#f2f4f7', '#d42620', 128, 42);
+    extraDisposables.push(gtrTex);
+    const gtrBadgeMat = new THREE.MeshStandardMaterial({ map: gtrTex, roughness: 0.32 });
+    const fBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.044), gtrBadgeMat);
+    fBadge.position.set(0, 0.54, fHeadZ - 0.008);
+    fBadge.rotation.y = Math.PI;
+    bodyGroup.add(fBadge);
+
+    // 4 круглых культовых фонаря BNR34 (внешние крупнее внутренних) + нижний диффузор
+    const rDiff = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.56, 0.11, 0.08), sealMat);
+    rDiff.position.set(0, 0.21, rearZEdge - 0.006);
+    bodyGroup.add(rDiff);
+    [-1, 1].forEach((s) => {
+      [
+        [halfW * 0.44, 0.068],
+        [halfW * 0.72, 0.094],
+      ].forEach(([lx, rad]) => {
+        const bezel = new THREE.Mesh(new THREE.CylinderGeometry(rad + 0.012, rad + 0.012, 0.028, 20), sealMat);
+        bezel.rotation.x = Math.PI / 2;
+        bezel.position.set(s * lx, 0.55, rearZEdge + 0.006);
+        const lamp = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, 0.032, 20), brakeLightsMat);
+        lamp.rotation.x = Math.PI / 2;
+        lamp.position.set(s * lx, 0.55, rearZEdge + 0.010);
+        bodyGroup.add(bezel, lamp);
+      });
+    });
+    const rearBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.145, 0.048), gtrBadgeMat);
+    rearBadge.position.set(halfW * 0.62, 0.69, rearZEdge + 0.002);
+    bodyGroup.add(rearBadge);
+
+    // Высокое двухплоскостное антикрыло BNR34 с боковыми торцами и GT-R шильдиками
+    const wingY = 1.07;
+    const wingZ = halfL - 0.25;
+    const upperBlade = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.66, 0.042, 0.24), smoothDarkMat);
+    upperBlade.position.set(0, wingY, wingZ);
+    upperBlade.rotation.x = 0.08;
+    upperBlade.castShadow = true;
+    const lowerBar = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.56, 0.030, 0.14), smoothPaintMat);
+    lowerBar.position.set(0, wingY - 0.075, wingZ + 0.01);
+    bodyGroup.add(upperBlade, lowerBar);
+    [-1, 1].forEach((s) => {
+      const upright = makeBeam(
+        new THREE.Vector3(s * halfW * 0.72, 0.80, wingZ + 0.04),
+        new THREE.Vector3(s * halfW * 0.72, wingY, wingZ - 0.01),
+        0.050,
+        0.20,
+        smoothPaintMat,
+      );
+      const endplate = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.12, 0.26), smoothPaintMat);
+      endplate.position.set(s * halfW * 0.83, wingY - 0.01, wingZ);
+      const wpBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.115, 0.038), gtrBadgeMat);
+      wpBadge.position.set(s * (halfW * 0.83 + 0.014), wingY - 0.01, wingZ);
+      wpBadge.rotation.y = s * (Math.PI / 2);
+      bodyGroup.add(upright, endplate, wpBadge);
+    });
+    const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.26, 16), smoothChromeMat);
+    exhaust.rotation.x = Math.PI / 2;
+    exhaust.position.set(-0.48, 0.205, rearZEdge + 0.01);
+    bodyGroup.add(exhaust);
+
+    // Остекление купе BNR34
+    buildSmoothGreenhouse(
+      bodyGroup,
+      {
+        zFrontBase: -0.54,
+        zFrontTop: -0.02,
+        zRearTop: 0.88,
+        zRearBase: halfL - 0.44,
+        yBase: 0.82,
+        yRoof: H - 0.035,
+        baseHalfW: halfW * 0.89,
+        topHalfW: halfW * 0.76,
+        pillarBZn: 0.56,
+        pillarCWidth: 0.145,
+        rearQuarterBody: true,
+        crown: 0.030,
+      },
+      smoothPaintMat,
+      glassMat,
+      sealMat,
+      interiorMat,
+    );
+    addSideMirror(bodyGroup, halfW * 0.89, 0.81, -0.34, smoothPaintMat, sealMat, glassMat);
+    frontPlateY = 0.26;
+    rearPlateY = 0.52;
   }
 
   // === СБОРКА ЖАДНО-ОБЪЕДИНЁННОГО ВОКСЕЛЬНОГО КУЗОВА ===
@@ -3073,15 +3901,15 @@ export function buildHybridVoxelCarMesh(car: CarBaseSpecs, visual: VisualCustomi
   const kWing = new THREE.Mesh(new THREE.BoxGeometry(halfW * 1.72, 0.045, 0.22), smoothDarkMat);
   kWing.position.set(
     0,
-    bs === 'skyline_r32_gtr' || bs === 'skyline_r33_gtr'
-      ? 1.06
+    bs === 'skyline_r32_gtr' || bs === 'skyline_r33_gtr' || bs === 'skyline_r34_gtr' || bs === 'lancer_evo6'
+      ? 1.08
       : bs === 'impreza_gc8'
         ? 1.05
-        : bs === 'galant_vr4'
+        : bs === 'galant_vr4' || bs === 'civic_ek9'
           ? 0.99
-          : bs === 'honda_nsx'
+          : bs === 'honda_nsx' || bs === 'honda_s2000'
             ? 0.84
-            : bs === 'rx7_fc' || bs === 'rx7_fd'
+            : bs === 'rx7_fc' || bs === 'rx7_fd' || bs === 'silvia_s15'
               ? 0.92
               : 0.95,
     rearZEdge - 0.18,
@@ -3090,14 +3918,16 @@ export function buildHybridVoxelCarMesh(car: CarBaseSpecs, visual: VisualCustomi
   bodyGroup.add(kitGroups.street_lip, kitGroups.gt_wing, kitGroups.wide_rally);
 
   // === МНОГОСОСТАВНЫЕ ГЛАДКИЕ КОЛЁСА (по модели + тормоза) ===
-  const wheelStyle: 'watanabe_8' | 'gtr_5' | 'rally_white' | 'mesh_bbs' =
+  const wheelStyle: 'watanabe_8' | 'gtr_5' | 'gtr_6' | 'rally_white' | 'mesh_bbs' =
     bs === 'ae86_trueno'
       ? 'watanabe_8'
-      : bs === 'galant_vr4'
+      : bs === 'galant_vr4' || bs === 'lancer_evo6'
         ? 'rally_white'
         : bs === 'silvia_s13'
           ? 'mesh_bbs'
-          : 'gtr_5';
+          : bs === 'skyline_r34_gtr'
+            ? 'gtr_6'
+            : 'gtr_5';
   const wheelPivots: THREE.Group[] = [];
   const wheelSpins: THREE.Group[] = [];
   const wheelCoords: [number, number][] = [

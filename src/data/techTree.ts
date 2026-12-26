@@ -596,6 +596,86 @@ const CAR_TECH_TREES: Record<string, TechModuleNode[]> = {
     { id: 'body_1', branch: 'body', tier: 1, name: 'Кузов Midnight Purple (1530 кг)', shortDesc: 'Пакет V-Spec, высокое крыло', xpCost: 0, requires: [], col: 0, row: 4, bonuses: {}, unlocksSliders: [] },
     { id: 'body_2', branch: 'body', tier: 2, name: 'Аэрокит Nismo LM (GT-Wing)', shortDesc: '-96 кг, максимальный прижим', xpCost: 4380, requires: ['body_1'], col: 1, row: 4, bonuses: { massKgDelta: -96, downforceAdd: 0.36, hasAeroOption: true, bodyKitUnlock: 'gt_wing' }, unlocksSliders: ['aeroEnabled', 'downforceScale'] },
   ],
+
+  // 1997 Honda Civic Type R (EK9): 12 узлов
+  jp_honda_civic_ek9_1997: [
+    { id: 'eng_1', branch: 'engine', tier: 1, name: 'Сток B16B Type R', shortDesc: '185 л.с. / 160 Н·м, ручная сборка', xpCost: 0, requires: [], col: 0, row: 0, bonuses: {}, unlocksSliders: [] },
+    { id: 'eng_2', branch: 'engine', tier: 2, name: 'Впуск Mugen + выпуск Toda', shortDesc: '+16% л.с., +13% момент, 9200 об/мин', xpCost: 4850, requires: ['eng_1'], col: 1, row: 0, bonuses: { hpMul: 1.16, torqueMul: 1.13, redlineAdd: 300 }, unlocksSliders: [] },
+    { id: 'eng_3', branch: 'engine', tier: 3, name: 'Строкер B18C / ITB Spoon', shortDesc: '+34% л.с., +28% момент, 9500 об/мин', xpCost: 7900, requires: ['eng_2'], col: 2, row: 0, bonuses: { hpMul: 1.34, torqueMul: 1.28, redlineAdd: 600 }, unlocksSliders: [] },
+    { id: 'tr_1', branch: 'transmission', tier: 1, name: '5-ст. S4C + Helical LSD', shortDesc: 'Короткий заводской ряд Type R', xpCost: 0, requires: [], col: 0, row: 1, bonuses: {}, unlocksSliders: ['lsdLock'] },
+    { id: 'tr_2', branch: 'transmission', tier: 2, name: 'Главная пара 4.78 + керамика', shortDesc: 'Взрывной выход из поворотов', xpCost: 4400, requires: ['tr_1'], col: 1, row: 1, bonuses: {}, unlocksSliders: ['finalDrive', 'lsdLock'] },
+    { id: 'tr_3', branch: 'transmission', tier: 3, name: 'Блокировка 1.5-Way ATS', shortDesc: 'Цепкий передний привод под газом', xpCost: 5900, requires: ['tr_2'], col: 2, row: 1, bonuses: {}, unlocksSliders: ['lsdLock'] },
+    { id: 'sus_1', branch: 'suspension', tier: 1, name: 'Усиленный кузов EK9', shortDesc: 'Двойные рычаги, распорки с завода', xpCost: 0, requires: [], col: 0, row: 2, bonuses: {}, unlocksSliders: [] },
+    { id: 'sus_2', branch: 'suspension', tier: 2, name: 'Койловеры Spoon / Showa Spec', shortDesc: '+14° выворот и трековая точность', xpCost: 4550, requires: ['sus_1'], col: 1, row: 2, bonuses: { steerAngleAddDeg: 14 }, unlocksSliders: ['springStiffness', 'damping', 'rideHeight', 'steerAngle', 'frontCamber', 'rearCamber'] },
+    { id: 'tir_1', branch: 'tires', tier: 1, name: 'Заводские 5-болтовые тормоза', shortDesc: 'Шины 195/55 R15 Potenza', xpCost: 0, requires: [], col: 0, row: 3, bonuses: {}, unlocksSliders: [] },
+    { id: 'tir_2', branch: 'tires', tier: 2, name: '4-pot Spoon + полуслики AD07', shortDesc: '+44% тормоза, +20% зацеп', xpCost: 4500, requires: ['tir_1'], col: 1, row: 3, bonuses: { brakeMul: 1.44, gripMul: 1.20, tireCompoundUnlock: 'semislick' }, unlocksSliders: ['brakeBalance', 'tirePressure', 'tireCompound'] },
+    { id: 'body_1', branch: 'body', tier: 1, name: 'Championship White (1070 кг)', shortDesc: 'Облегчённая шумоизоляция Type R', xpCost: 0, requires: [], col: 0, row: 4, bonuses: {}, unlocksSliders: [] },
+    { id: 'body_2', branch: 'body', tier: 2, name: 'Капот/крыло карбон Spoon', shortDesc: '-78 кг и трековый прижим', xpCost: 4700, requires: ['body_1'], col: 1, row: 4, bonuses: { massKgDelta: -78, downforceAdd: 0.28, hasAeroOption: true, bodyKitUnlock: 'gt_wing' }, unlocksSliders: ['aeroEnabled', 'downforceScale'] },
+  ],
+
+  // 1999 Nissan Silvia Spec-R (S15): 12 узлов
+  jp_nissan_silvia_s15_1999: [
+    { id: 'eng_1', branch: 'engine', tier: 1, name: 'Сток SR20DET (Spec-R)', shortDesc: '250 л.с. / 275 Н·м, шарикоподшипник', xpCost: 0, requires: [], col: 0, row: 0, bonuses: { hasTurbo: true }, unlocksSliders: [] },
+    { id: 'eng_2', branch: 'engine', tier: 2, name: 'Интеркулер GReddy + буст 1.1 бар', shortDesc: '+22% л.с., +20% момент, 7900 об/мин', xpCost: 5200, requires: ['eng_1'], col: 1, row: 0, bonuses: { hpMul: 1.22, torqueMul: 1.20, redlineAdd: 400, hasTurbo: true }, unlocksSliders: ['turboBoost'] },
+    { id: 'eng_3', branch: 'engine', tier: 3, name: 'Турбина GT2871R + ковка Tomei', shortDesc: '+48% л.с., +42% момент, 8200 об/мин', xpCost: 8400, requires: ['eng_2'], col: 2, row: 0, bonuses: { hpMul: 1.48, torqueMul: 1.42, redlineAdd: 700, hasTurbo: true }, unlocksSliders: ['turboBoost'] },
+    { id: 'tr_1', branch: 'transmission', tier: 1, name: '6-ст. КПП + Helical LSD', shortDesc: 'Точный заднеприводный баланс', xpCost: 0, requires: [], col: 0, row: 1, bonuses: {}, unlocksSliders: ['lsdLock'] },
+    { id: 'tr_2', branch: 'transmission', tier: 2, name: 'Керамическое сцепление + пара 4.1', shortDesc: 'Мгновенный отрыв в дрифт', xpCost: 4800, requires: ['tr_1'], col: 1, row: 1, bonuses: {}, unlocksSliders: ['finalDrive', 'lsdLock'] },
+    { id: 'tr_3', branch: 'transmission', tier: 3, name: 'LSD Kaaz 2-Way (Spec-D)', shortDesc: 'Ровная тяга на углах 35–55°', xpCost: 6300, requires: ['tr_2'], col: 2, row: 1, bonuses: {}, unlocksSliders: ['lsdLock'] },
+    { id: 'sus_1', branch: 'suspension', tier: 1, name: 'Многорычажка S15 (жёстче S14)', shortDesc: 'Близка к 50/50 развесовке', xpCost: 0, requires: [], col: 0, row: 2, bonuses: {}, unlocksSliders: [] },
+    { id: 'sus_2', branch: 'suspension', tier: 2, name: 'Выворот D-Max + койловеры', shortDesc: '+20° угол, идеален для перекладок', xpCost: 4950, requires: ['sus_1'], col: 1, row: 2, bonuses: { steerAngleAddDeg: 20 }, unlocksSliders: ['springStiffness', 'damping', 'rideHeight', 'steerAngle', 'frontCamber', 'rearCamber'] },
+    { id: 'tir_1', branch: 'tires', tier: 1, name: '4-pot Nissan 16" в стоке', shortDesc: 'Спортивная резина 205/55 R16', xpCost: 0, requires: [], col: 0, row: 3, bonuses: {}, unlocksSliders: [] },
+    { id: 'tir_2', branch: 'tires', tier: 2, name: 'Brembo Z32 + дрифт/полуслики', shortDesc: '+46% тормоза, +20% зацеп', xpCost: 4900, requires: ['tir_1'], col: 1, row: 3, bonuses: { brakeMul: 1.46, gripMul: 1.20, tireCompoundUnlock: 'drift' }, unlocksSliders: ['brakeBalance', 'tirePressure', 'tireCompound'] },
+    { id: 'body_1', branch: 'body', tier: 1, name: 'Кузов Aero Spec-R (1240 кг)', shortDesc: 'Сглаженная аэродинамика и спойлер', xpCost: 0, requires: [], col: 0, row: 4, bonuses: {}, unlocksSliders: [] },
+    { id: 'body_2', branch: 'body', tier: 2, name: 'Широкий обвес Vertex + GT-Wing', shortDesc: '-84 кг, прижим на скорости', xpCost: 5100, requires: ['body_1'], col: 1, row: 4, bonuses: { massKgDelta: -84, downforceAdd: 0.34, hasAeroOption: true, bodyKitUnlock: 'gt_wing' }, unlocksSliders: ['aeroEnabled', 'downforceScale'] },
+  ],
+
+  // 1999 Mitsubishi Lancer Evolution VI (CP9A): 12 узлов
+  jp_mitsubishi_lancer_evo6_1999: [
+    { id: 'eng_1', branch: 'engine', tier: 1, name: 'Сток 4G63T (CP9A)', shortDesc: '280 л.с. / 373 Н·м, ранний спул', xpCost: 0, requires: [], col: 0, row: 0, bonuses: { hasTurbo: true }, unlocksSliders: [] },
+    { id: 'eng_2', branch: 'engine', tier: 2, name: 'Даунпайп Ralliart + буст 1.2 бар', shortDesc: '+22% л.с., +22% момент, 7950 об/мин', xpCost: 5600, requires: ['eng_1'], col: 1, row: 0, bonuses: { hpMul: 1.22, torqueMul: 1.22, redlineAdd: 450, hasTurbo: true }, unlocksSliders: ['turboBoost'] },
+    { id: 'eng_3', branch: 'engine', tier: 3, name: 'GT30 + ковка HKS 2.2L', shortDesc: '+50% л.с., +44% момент, 8300 об/мин', xpCost: 8900, requires: ['eng_2'], col: 2, row: 0, bonuses: { hpMul: 1.50, torqueMul: 1.44, redlineAdd: 800, hasTurbo: true }, unlocksSliders: ['turboBoost'] },
+    { id: 'tr_1', branch: 'transmission', tier: 1, name: '5-ст. AWD + Active Yaw Control', shortDesc: 'Распределение момента по задним колёсам', xpCost: 0, requires: [], col: 0, row: 1, bonuses: {}, unlocksSliders: ['lsdLock'] },
+    { id: 'tr_2', branch: 'transmission', tier: 2, name: 'Усиленная раздатка + пара 4.8', shortDesc: 'Зверский старт 0–100', xpCost: 5100, requires: ['tr_1'], col: 1, row: 1, bonuses: {}, unlocksSliders: ['finalDrive', 'lsdLock'] },
+    { id: 'tr_3', branch: 'transmission', tier: 3, name: 'Контроллер AYC Gr.N + блокировка', shortDesc: 'Стремительный выход из шпилек', xpCost: 6750, requires: ['tr_2'], col: 2, row: 1, bonuses: {}, unlocksSliders: ['lsdLock'] },
+    { id: 'sus_1', branch: 'suspension', tier: 1, name: 'Алюминиевые рычаги Evo VI', shortDesc: 'Широкая колея 1.51 м', xpCost: 0, requires: [], col: 0, row: 2, bonuses: {}, unlocksSliders: [] },
+    { id: 'sus_2', branch: 'suspension', tier: 2, name: 'Койловеры Ohlins WRC Tarmac', shortDesc: '+16° выворот и стабильность на кочках', xpCost: 5250, requires: ['sus_1'], col: 1, row: 2, bonuses: { steerAngleAddDeg: 16 }, unlocksSliders: ['springStiffness', 'damping', 'rideHeight', 'steerAngle', 'frontCamber', 'rearCamber'] },
+    { id: 'tir_1', branch: 'tires', tier: 1, name: 'Заводские Brembo 4-pot', shortDesc: 'Диски 17" OZ F1 Racing', xpCost: 0, requires: [], col: 0, row: 3, bonuses: {}, unlocksSliders: [] },
+    { id: 'tir_2', branch: 'tires', tier: 2, name: 'Brembo 6-pot + полуслики A048', shortDesc: '+50% тормоза, +22% зацеп', xpCost: 5200, requires: ['tir_1'], col: 1, row: 3, bonuses: { brakeMul: 1.50, gripMul: 1.22, tireCompoundUnlock: 'semislick' }, unlocksSliders: ['brakeBalance', 'tirePressure', 'tireCompound'] },
+    { id: 'body_1', branch: 'body', tier: 1, name: 'Scotia White CP9A (1360 кг)', shortDesc: 'Обновлённое охлаждение и биплан', xpCost: 0, requires: [], col: 0, row: 4, bonuses: {}, unlocksSliders: [] },
+    { id: 'body_2', branch: 'body', tier: 2, name: 'Аэрокит Makinen / WRC', shortDesc: '-92 кг, максимальный прижим', xpCost: 5450, requires: ['body_1'], col: 1, row: 4, bonuses: { massKgDelta: -92, downforceAdd: 0.40, hasAeroOption: true, bodyKitUnlock: 'wide_rally' }, unlocksSliders: ['aeroEnabled', 'downforceScale'] },
+  ],
+
+  // 1999 Honda S2000 (AP1): 12 узлов
+  jp_honda_s2000_1999: [
+    { id: 'eng_1', branch: 'engine', tier: 1, name: 'Сток F20C (9000 об/мин)', shortDesc: '250 л.с. / 218 Н·м, атмосферный эталон', xpCost: 0, requires: [], col: 0, row: 0, bonuses: {}, unlocksSliders: [] },
+    { id: 'eng_2', branch: 'engine', tier: 2, name: 'ITB + титановый выпуск J’s Racing', shortDesc: '+18% л.с., +15% момент, 9350 об/мин', xpCost: 5900, requires: ['eng_1'], col: 1, row: 0, bonuses: { hpMul: 1.18, torqueMul: 1.15, redlineAdd: 350 }, unlocksSliders: [] },
+    { id: 'eng_3', branch: 'engine', tier: 3, name: 'Компрессор / Строкер F22C Turbo', shortDesc: '+44% л.с., +40% момент, 9600 об/мин', xpCost: 9200, requires: ['eng_2'], col: 2, row: 0, bonuses: { hpMul: 1.44, torqueMul: 1.40, redlineAdd: 600, hasTurbo: true }, unlocksSliders: ['turboBoost'] },
+    { id: 'tr_1', branch: 'transmission', tier: 1, name: '6-ст. ультракороткая + Torsen', shortDesc: 'Моментальные переключения', xpCost: 0, requires: [], col: 0, row: 1, bonuses: {}, unlocksSliders: ['lsdLock'] },
+    { id: 'tr_2', branch: 'transmission', tier: 2, name: 'Главная пара 4.77 + маховик', shortDesc: 'Двигатель мгновенно уходит в отсечку', xpCost: 5400, requires: ['tr_1'], col: 1, row: 1, bonuses: {}, unlocksSliders: ['finalDrive', 'lsdLock'] },
+    { id: 'tr_3', branch: 'transmission', tier: 3, name: 'LSD OS Giken 1.5-Way', shortDesc: 'Контроль острого короткого шасси', xpCost: 7050, requires: ['tr_2'], col: 2, row: 1, bonuses: {}, unlocksSliders: ['lsdLock'] },
+    { id: 'sus_1', branch: 'suspension', tier: 1, name: 'X-Bone рама + база 2.40 м', shortDesc: 'Идеальная развесовка 50/50', xpCost: 0, requires: [], col: 0, row: 2, bonuses: {}, unlocksSliders: [] },
+    { id: 'sus_2', branch: 'suspension', tier: 2, name: 'Койловеры Aragosta + рейка', shortDesc: '+19° выворот и молниеносный отклик', xpCost: 5550, requires: ['sus_1'], col: 1, row: 2, bonuses: { steerAngleAddDeg: 19 }, unlocksSliders: ['springStiffness', 'damping', 'rideHeight', 'steerAngle', 'frontCamber', 'rearCamber'] },
+    { id: 'tir_1', branch: 'tires', tier: 1, name: 'Спорт-тормоза S2000 16"', shortDesc: 'Разноширокие Potenza S-02', xpCost: 0, requires: [], col: 0, row: 3, bonuses: {}, unlocksSliders: [] },
+    { id: 'tir_2', branch: 'tires', tier: 2, name: 'Brembo GT + полуслики RE-71', shortDesc: '+48% тормоза, +22% зацеп', xpCost: 5500, requires: ['tir_1'], col: 1, row: 3, bonuses: { brakeMul: 1.48, gripMul: 1.22, tireCompoundUnlock: 'semislick' }, unlocksSliders: ['brakeBalance', 'tirePressure', 'tireCompound'] },
+    { id: 'body_1', branch: 'body', tier: 1, name: 'Родстер AP1 (1240 кг)', shortDesc: 'Открытый верх, низкий ЦТ', xpCost: 0, requires: [], col: 0, row: 4, bonuses: {}, unlocksSliders: [] },
+    { id: 'body_2', branch: 'body', tier: 2, name: 'Аэрокит CR / Voltex GT-Wing', shortDesc: '-88 кг и прижим на задней оси', xpCost: 5750, requires: ['body_1'], col: 1, row: 4, bonuses: { massKgDelta: -88, downforceAdd: 0.36, hasAeroOption: true, bodyKitUnlock: 'gt_wing' }, unlocksSliders: ['aeroEnabled', 'downforceScale'] },
+  ],
+
+  // 1999 Nissan Skyline GT-R (BNR34): 12 узлов
+  jp_nissan_skyline_r34_gtr_1999: [
+    { id: 'eng_1', branch: 'engine', tier: 1, name: 'Сток RB26DETT (BNR34)', shortDesc: '280 л.с. / 392 Н·м, керамические турбины', xpCost: 0, requires: [], col: 0, row: 0, bonuses: { hasTurbo: true }, unlocksSliders: [] },
+    { id: 'eng_2', branch: 'engine', tier: 2, name: 'Буст-ап Nismo + интеркулер ARC', shortDesc: '+24% л.с., +22% момент, 8500 об/мин', xpCost: 6200, requires: ['eng_1'], col: 1, row: 0, bonuses: { hpMul: 1.24, torqueMul: 1.22, redlineAdd: 500, hasTurbo: true }, unlocksSliders: ['turboBoost'] },
+    { id: 'eng_3', branch: 'engine', tier: 3, name: 'Спецификация Z-Tune 2.8L TT', shortDesc: '+56% л.с., +48% момент, 9000 об/мин', xpCost: 9800, requires: ['eng_2'], col: 2, row: 0, bonuses: { hpMul: 1.56, torqueMul: 1.48, redlineAdd: 1000, hasTurbo: true }, unlocksSliders: ['turboBoost'] },
+    { id: 'tr_1', branch: 'transmission', tier: 1, name: '6-ст. Getrag V160 + ATTESA Pro', shortDesc: 'Эталон прочности и сцепления', xpCost: 0, requires: [], col: 0, row: 1, bonuses: {}, unlocksSliders: ['lsdLock'] },
+    { id: 'tr_2', branch: 'transmission', tier: 2, name: 'Трёхдисковое сцепление + пара 3.9', shortDesc: 'Взрывной лаунч с 4 колёс', xpCost: 5800, requires: ['tr_1'], col: 1, row: 1, bonuses: {}, unlocksSliders: ['finalDrive', 'lsdLock'] },
+    { id: 'tr_3', branch: 'transmission', tier: 3, name: 'Nismo GT Pro 1.5-Way + A-LSD', shortDesc: 'Точный выход под полным бустом', xpCost: 7500, requires: ['tr_2'], col: 2, row: 1, bonuses: {}, unlocksSliders: ['lsdLock'] },
+    { id: 'sus_1', branch: 'suspension', tier: 1, name: 'Шасси BNR34 (укороченное от R33)', shortDesc: 'Повышенная жёсткость и Super-HICAS', xpCost: 0, requires: [], col: 0, row: 2, bonuses: {}, unlocksSliders: [] },
+    { id: 'sus_2', branch: 'suspension', tier: 2, name: 'Койловеры Nismo S-Tune / Ohlins', shortDesc: '+17° выворот и стабильность 260+', xpCost: 5950, requires: ['sus_1'], col: 1, row: 2, bonuses: { steerAngleAddDeg: 17 }, unlocksSliders: ['springStiffness', 'damping', 'rideHeight', 'steerAngle', 'frontCamber', 'rearCamber'] },
+    { id: 'tir_1', branch: 'tires', tier: 1, name: 'Заводские золотые Brembo 4-pot', shortDesc: 'Широкие 245/40 R18 вкруг', xpCost: 0, requires: [], col: 0, row: 3, bonuses: {}, unlocksSliders: [] },
+    { id: 'tir_2', branch: 'tires', tier: 2, name: 'Brembo 6-pot + полуслики RE55S', shortDesc: '+54% тормоза, +24% зацеп', xpCost: 5900, requires: ['tir_1'], col: 1, row: 3, bonuses: { brakeMul: 1.54, gripMul: 1.24, tireCompoundUnlock: 'semislick' }, unlocksSliders: ['brakeBalance', 'tirePressure', 'tireCompound'] },
+    { id: 'body_1', branch: 'body', tier: 1, name: 'Bayside Blue V-Spec (1540 кг)', shortDesc: 'Диффузор, крыло и расширенные арки', xpCost: 0, requires: [], col: 0, row: 4, bonuses: {}, unlocksSliders: [] },
+    { id: 'body_2', branch: 'body', tier: 2, name: 'Аэрокит Nismo Z-Tune (карбон)', shortDesc: '-105 кг, максимальный прижим', xpCost: 6200, requires: ['body_1'], col: 1, row: 4, bonuses: { massKgDelta: -105, downforceAdd: 0.44, hasAeroOption: true, bodyKitUnlock: 'gt_wing' }, unlocksSliders: ['aeroEnabled', 'downforceScale'] },
+  ],
 };
 
 export const DEFAULT_MODULE_IDS = ['eng_1', 'tr_1', 'sus_1', 'tir_1', 'body_1'];
